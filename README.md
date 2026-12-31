@@ -2,15 +2,16 @@
 
 The small, simple King James Bible for your phone. Free. It works without the internet. No account, no ads, no tracking.
 
-| | | | |
-| --- | --- | --- | --- |
-| ![The closed Bible](screenshots/1-cover.png) | ![Psalm 23](screenshots/2-reading.png) | ![Marks and a note](screenshots/3-marks.png) | ![Search](screenshots/4-search.png) |
+| | | | | |
+| --- | --- | --- | --- | --- |
+| ![The closed Bible](screenshots/1-cover.png) | ![Psalm 23](screenshots/2-reading.png) | ![Marks and a note](screenshots/3-marks.png) | ![Search](screenshots/4-search.png) | ![Reading aloud](screenshots/14-reading-aloud.png) |
 
 ## What it can do
 
 - **Read** all 66 books: turn pages or scroll, change size, font and colors, full screen
 - **Search** for a word or a place such as John 3:16, even with a small typing mistake
 - **Mark** verses in five colors, underline, write notes, pin notes to the page, place bookmarks
+- **Listen:** the voices of your phone read aloud, from any verse on. The verse is tinted, the word being read is marked, and the page moves along. Choose voice, speed and pitch
 - **Share** a verse, or save a verse, chapter, book or the whole Bible as a PDF to print
 - **Backup** of your notes in one file that you keep yourself
 
@@ -20,7 +21,7 @@ Take `king-james-light-….apk` from the Releases page and open it on a phone wi
 
 ## Your notes
 
-They stay on your phone. Nobody else can see them, and the app is not even allowed to use the internet. So please save a backup now and then: Study, "Back up or share".
+They stay on your phone. Nobody else can see them, and the app is not even allowed to use the internet. (Some voices of a phone work over the internet. The app marks them, and uses one only if you choose it.) So please save a backup now and then: Study, "Back up or share".
 
 ## The text
 
@@ -30,5 +31,5 @@ All 31,102 verses are checked against a fixed checksum (`node tools/text_check.j
 
 - `docs/PARTS.md` lists all parts. Every file has a title for Ctrl+F and says in plain words what it does.
 - Build: `node tools/build.js`, then `node tools/android.js` for the phone. Node.js 20 or newer, no other packages.
-- Tests: `node tests/test_core.js`, `node tests/test_phone.js`
+- Tests: `node tests/test_core.js`, `node tests/test_phone.js`, `node tests/test_aloud.js`
 - The build stops when a text promises something the app cannot do.

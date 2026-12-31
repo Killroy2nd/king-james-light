@@ -10,6 +10,7 @@ import android.content.ClipboardManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.provider.Settings;  //@ aloud
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
@@ -127,8 +128,31 @@ public class Device {
     // [SECTION: VOICE]   the voice that belongs to the phone, see Voice.java
     void voicesReady() { app.runOnUiThread(() -> { if (!app.isDestroyed()) app.web.evaluateJavascript("window.KingJamesVoices && window.KingJamesVoices()", null); }); }
     @JavascriptInterface public String voices() { return voice.list(); }
-    @JavascriptInterface public void speak(int number, String text, String lang, double rate, String name) { voice.speak(number, text, lang, (float) rate, name); }
+    @JavascriptInterface public void speak(int number, String text, String lang, double rate, double pitch, String name) { voice.speak(number, text, lang, (float) rate, (float) pitch, name); }
     @JavascriptInterface public void stopSpeaking() { voice.stop(); }
+
+    /** While reading, the screen stays on and other sound (music) makes room */
+    @JavascriptInterface public void reading(boolean on) {
+        voice.holdSound(on);
+        app.runOnUiThread(() -> app.keepOn(on));
+    }
+
+    /** A call or another player needs the sound: the page pauses */
+    void pauseReading() { app.runOnUiThread(() -> { if (!app.isDestroyed()) app.web.evaluateJavascript("window.KingJamesPause && window.KingJamesPause()", null); }); }
+
+    /** The phone's own page for voices. It lies in a slightly different place on some phones */
+    @JavascriptInterface public void voiceSettings() {
+        app.runOnUiThread(() -> {
+            voice.mayHaveChanged = true;
+            for (String place : new String[] { "com.android.settings.TTS_SETTINGS", Settings.ACTION_ACCESSIBILITY_SETTINGS, Settings.ACTION_SETTINGS }) {
+                try { app.startActivity(new Intent(place)); return; } catch (ActivityNotFoundException | SecurityException e) { /* try the next */ }
+            }
+        });
+    }
+
+    void backAgain() { voice.lookAgain(); }
+//@end
+//@begin audiofile
     @JavascriptInterface public boolean canMakeAudio() { return true; }
     @JavascriptInterface public void makeAudio(int number, String text) { voice.toFile(number, text); }
 //@end

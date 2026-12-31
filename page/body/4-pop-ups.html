@@ -50,6 +50,21 @@
   <label>Sounds <input type="checkbox" id="sounds"></label>
   <label>Two pages when turned sideways <input type="checkbox" id="twoPages"></label>
   <label>Start with the closed Bible <input type="checkbox" id="showCover"></label>
+<!--@begin aloud -->
+  <div id="aloudSettings">
+    <strong>Read aloud</strong>
+    <label>Reading aloud <input type="checkbox" id="aloud"></label>
+    <div id="aloudChoices">
+      <label class="stack">Voice <select id="voice"></select></label>
+      <p class="hint" id="voiceHint" role="status"></p>
+      <label>Speed <span id="rateNow"></span> <input type="range" id="rate" min="0.5" max="2" step="0.05"></label>
+      <label>Pitch <span id="pitchNow"></span> <input type="range" id="pitch" min="0.5" max="1.5" step="0.05"></label>
+      <label>Go on into the next chapter <input type="checkbox" id="readOn"></label>
+      <button id="tryVoice">Try it</button> <button id="phoneVoices">Voice settings of the phone</button>
+      <p class="hint">Tap a verse and choose "Read from here" to start there.</p>
+    </div>
+  </div>
+<!--@end -->
   <div id="tapSettings">
     <strong>When you tap a verse</strong>
     <p class="hint">Colors and Note always show. Add what else you want.</p>
@@ -59,7 +74,7 @@
     <label>Favorite <input type="checkbox" data-show="fav"></label>  <!--@ favorites -->
     <label>Bookmark in the tap box <input type="checkbox" data-show="mark"></label>
     <label>Read aloud from here <input type="checkbox" data-show="listen"></label>  <!--@ aloud -->
-    <label id="audioChoice">Audio file <input type="checkbox" data-show="audio"></label>  <!--@ aloud -->
+    <label id="audioChoice">Audio file <input type="checkbox" data-show="audio"></label>  <!--@ audiofile -->
     <label>Compare <input type="checkbox" data-show="compare"></label>  <!--@ compare -->
     <label>Old words <input type="checkbox" data-show="words"></label>  <!--@ words -->
   </div>

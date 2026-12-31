@@ -18,20 +18,23 @@ function lookInside() {
   ok(!names.some(f => /lang-ko|voice\.b64/.test(f)) || edition.separateParts.length, "the Korean text and the GPL voice are not in it");
   const java = fs.readdirSync(path.join(ROOT, "android/java")).map(f => pick(fs.readFileSync(path.join(ROOT, "android/java", f), "utf8"), edition.features)).join("\n"), app2 = fs.readFileSync(path.join(app, "app.js"), "utf8");
   const theirs = [...java.matchAll(/@JavascriptInterface public \w+ (\w+)\(/g)].map(m => m[1]), used = [...new Set([...app2.matchAll(/\bdevice(?:\?\.|\.)(\w+)/g)].map(m => m[1]))].filter(n => !["lookForUpdate", "openDownloads"].includes(n));   // these two are only for the computer
+  if (has("aloud")) { const lists = execFileSync(path.join(...[sdk(), "build-tools/36.1.0/aapt2"]), ["dump", "xmltree", "--file", "AndroidManifest.xml", apk]).toString(); ok(/TTS_SERVICE/.test(lists) && !/uses-permission/.test(lists), "the app may look for the phone's voices, and still asks for no permission"); }
   ok(used.every(n => theirs.includes(n)) && theirs.every(n => used.includes(n)), "each job the page asks for is there in Java, and none is left over", { theirs, used });
 }
 
+const sdk = () => process.env.ANDROID_SDK || JSON.parse(fs.readFileSync(path.join(ROOT, "tools/where.json"))).sdk;
+
 /* The stand-in for Device.java */
-const PHONE = aloud => `{ const log = window.phoneLog = [], answer = (n, how, words) => setTimeout(() => window.KingJamesAnswer(n, how, words || ""), 20); let parts = []; window.phonePlan = "done";
+const PHONE = (aloud, audio) => `{ const log = window.phoneLog = [], answer = (n, how, words) => setTimeout(() => window.KingJamesAnswer(n, how, words || ""), 20); let parts = []; window.phonePlan = "done";
   window.KingJamesDevice = { fileStart(name, type) { parts = []; log.push(["start", name, type]); }, fileAdd(b) { parts.push(b); }, fileSave(n) { window.phoneFile = parts; log.push(["save", n]); answer(n, window.phonePlan); }, fileShare(t) { window.phoneFile = parts; log.push(["shareFile", t]); },
     shareText(t, x) { log.push(["share", t, x]); }, copyText(x) { log.push(["copy", x]); }, fullScreen(on) { log.push(["full", on]); }, isDark() { return !!window.name; }, barColor(c) { log.push(["bar", c]); }${aloud ? `,
-    voices() { return window.phoneVoices || "[]"; }, speak(n, t, l) { log.push(["speak", t, l]); answer(n, "start"); setTimeout(() => answer(n, "end"), 60); }, stopSpeaking() {}, canMakeAudio() { return true; }, makeAudio(n, t) { log.push(["audio", t]); answer(n, "done", btoa("RIFF-a-sound")); }` : ""} }; }`;
+    voices() { return window.testVoices || "[]"; }, speak(n, t, l) { log.push(["speak", t, l]); answer(n, "start"); setTimeout(() => answer(n, "end"), 60); }, stopSpeaking() {}, reading(on) { log.push(["reading", on]); }, voiceSettings() {}${audio ? `, canMakeAudio() { return true; }, makeAudio(n, t) { log.push(["audio", t]); answer(n, "done", btoa("RIFF-a-sound")); }` : ""}` : ""} }; }`;
 
 (async () => {
   lookInside();
   const site = await serve(path.join(ROOT, "built/app")), B = await browser(), J = B.js, log = kind => J(`return phoneLog.filter(x=>x[0]==='${kind}')`);
   try {
-    await B.cdp("Page.addScriptToEvaluateOnNewDocument", { source: PHONE(has("aloud")) });
+    await B.cdp("Page.addScriptToEvaluateOnNewDocument", { source: PHONE(has("aloud"), has("audiofile")) });
     await B.size(412, 860); await B.open(site.url, 1000); await B.until("textReady"); await J("if($('tour').open)$('tour').close();hideCover()"); await sleep(700);
     ok(await J("return settings.theme") === "paper" && /^rgb/.test((await log("bar")).at(-1)?.[1]), "a light phone starts light, the bars get the color of the page", await log("bar"));
     // back button: closes what is open, then lets go
@@ -48,8 +51,9 @@ const PHONE = aloud => `{ const log = window.phoneLog = [], answer = (n, how, wo
     // sharing
     await J("showView('print');settings.sendAs='text';showSend();$('sendBook').value=42;fillSend(2,15);$('sendShare').click()"); ok(/^For God so loved the world/.test((await log("share"))[0]?.[2]), "a verse goes to the share menu of the phone", await log("share")); await J("$('sendCopy').click()"); ok((await log("copy")).length === 1, "copy uses the phone"); await J("settings.sendAs='pdf';showSendAs();$('sendPdfShare').click()"); await B.until("phoneLog.some(x=>x[0]==='shareFile')"); ok(true, "a verse as a PDF goes to the share menu");
     if (has("aloud")) {
-      await J("phoneVoices='[{\"name\":\"en-one\",\"lang\":\"en-US\",\"localService\":true}]';KingJamesVoices()"); ok(await J("return [...$('voice').options].some(o=>o.value==='en-one')"), "the phone's voices can be chosen");
-      await J("showView('read');goTo(18,116);startReading(0)"); await B.until("phoneLog.filter(x=>x[0]==='speak').length>2"); await back(); ok(!await J("return isReading()"), "the voice reads on from verse to verse, back stops it"); await J("goTo(42,10);selected=34;await makeAudio()"); ok((await log("audio"))[0][1].includes("Jesus wept") && await J("return await audio.data.text()") === "RIFF-a-sound", "the phone's voice makes the sound file");
+      await J("testVoices='[{\"name\":\"en-one\",\"lang\":\"en-US\",\"localService\":true}]';KingJamesVoices()"); ok(await J("return [...$('voice').options].some(o=>o.value==='en-one')"), "the phone's voices can be chosen");
+      await J("showView('read');goTo(18,116);startReading(0)"); await B.until("phoneLog.filter(x=>x[0]==='speak').length>2"); await back(); ok(!await J("return isReading()"), "the voice reads on from verse to verse, back stops it");
+      if (has("audiofile")) { await J("goTo(42,10);selected=34;await makeAudio()"); ok((await log("audio"))[0][1].includes("Jesus wept") && await J("return await audio.data.text()") === "RIFF-a-sound", "the phone's voice makes the sound file"); }
     }
     // turning the phone, closing and opening, dark
     await J("closeAudioIfAny?.()").catch(() => {}); await J("showView('read');goTo(42,2,15)"); await B.size(860, 412); await sleep(500); ok(await J("return document.documentElement.scrollWidth<=innerWidth&&pos.b===42&&pos.c===2"), "turned sideways: same place, nothing too wide"); await B.size(412, 860); await sleep(300);

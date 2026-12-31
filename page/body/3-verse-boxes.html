@@ -12,8 +12,8 @@
     <button id="pinBelow" data-tap="pin">Pin below</button>
     <button id="favorite" data-tap="fav">&#9733; Favorite</button>  <!--@ favorites -->
     <button id="bookmark" data-tap="mark">&#128278; Bookmark</button>
-    <button id="listenHere" data-tap="listen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg> From here</button>  <!--@ aloud -->
-    <button id="audioFile" data-tap="audio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zm13-1.5v9c2-1 3-2.600 3-4.500s-1-3.500-3-4.500z"/></svg> Audio file</button>  <!--@ aloud -->
+    <button id="listenHere" data-tap="listen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg> Read from here</button>  <!--@ aloud -->
+    <button id="audioFile" data-tap="audio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zm13-1.5v9c2-1 3-2.600 3-4.500s-1-3.500-3-4.500z"/></svg> Audio file</button>  <!--@ audiofile -->
     <button id="compareHere" data-tap="compare">Compare</button>  <!--@ compare -->
     <button id="oldWords" data-tap="words">Old words</button>  <!--@ words -->
   </div>
@@ -22,15 +22,19 @@
 <!--@begin aloud -->
 <!-- ===================== READ-ALOUD CONTROLS ===================== -->
 <div class="float" id="player" hidden>
+  <button id="backToReading" class="primary" hidden>Back to the reading</button>
   <div>
+    <button id="verseBack" aria-label="One verse back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h3v14H6zM19 5v14L9 12z"/></svg></button>
     <button id="pause"><span id="pauseIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></span><span id="playIcon" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span> <span id="pauseWord">Pause</span></button>
+    <button id="verseOn" aria-label="One verse on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5h3v14h-3zM5 5l10 7-10 7z"/></svg></button>
     <button id="stop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg> Stop</button>
-    <select id="rate" aria-label="Reading speed"><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.25">Fast</option><option value="1.5">Faster</option></select>
-    <select id="voice" aria-label="Voice"></select>
+    <button id="playerSettings" class="quiet" aria-label="Voice and speed">&#9881;</button>
   </div>
   <p class="hint" id="playerMsg" hidden></p>
 </div>
 
+<!--@end -->
+<!--@begin audiofile -->
 <!-- ===================== AUDIO FILE OF ONE VERSE ===================== -->
 <div class="float" id="audioBox" hidden>
   <strong id="audioRef"></strong>

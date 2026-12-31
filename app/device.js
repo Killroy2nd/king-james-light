@@ -7,7 +7,7 @@ const device = window.KingJamesDevice || null;
 const asked = {};                            // number -> who waits for the answer
 let askNumber = 0;
 
-/* The shell answers here: (number, "done" | "stopped" | "failed" | "start" | "end", words) */
+/* The shell answers here: (number, "done" | "stopped" | "failed" | "start" | "word" | "end", words) */
 window.KingJamesAnswer = (number, kind, words) => asked[number]?.(kind, words);
 
 /* Ask for a job that takes a moment. Gives [kind, words] */
@@ -47,18 +47,20 @@ function toClipboard(text) {
 /* A voice of the phone that looks like the browser's own speechSynthesis */
 function deviceSpeech() {
   let now = 0;
-  window.KingJamesVoices = () => loadVoices();           // the phone's voices are ready a moment later
+  window.KingJamesVoices = () => loadVoices();           // the phone's voices are ready a moment later, or have changed
   return {
     getVoices: () => JSON.parse(device.voices()),
     cancel() { delete asked[now]; device.stopSpeaking(); },
     speak(u) {
       const number = now = ++askNumber;
-      asked[number] = kind => {
+      asked[number] = (kind, words) => {
         if (kind === "start") return u.onstart?.();
+        if (kind === "word") return u.onword?.(...words.split("-").map(Number));       // "12-17": these letters are spoken now
+        if (kind === "length") return u.onlength?.(Number(words));                      // the verse takes this many seconds
         delete asked[number];
         if (kind === "end") u.onend?.(); else u.onerror?.();
       };
-      device.speak(number, u.text, u.lang || "en-US", u.rate || 1, u.voice?.name || "");
+      device.speak(number, u.text, u.lang || "en-US", u.rate || 1, u.pitch || 1, u.voice?.name || "");
     }
   };
 }
@@ -81,7 +83,7 @@ window.KingJamesBack = () => {
   if (placing) { stopPlacing(); return true; }
   if (draft) { document.querySelector(".editor .primary")?.click(); return true; }     // keep the words
   if (!$("actions").hidden) { deselect(); return true; }
-  if (!$("audioBox").hidden) { closeAudio(); return true; } //@ aloud
+  if (!$("audioBox").hidden) { closeAudio(); return true; } //@ audiofile
   if (reading) { stopReading(); return true; } //@ aloud
   if (fullPage) { setFull(false); return true; }
   if (view !== "read") { showView("read"); return true; }

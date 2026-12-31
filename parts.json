@@ -19,6 +19,9 @@
   "pdf-file",
   "pdf-bible",
   "share-verse",
+  "spoken-words",
+  "word-times",
+  "voice-list",
   "passages",
   "day-verse"
  ],
@@ -60,6 +63,8 @@
   "send",
   "compare-screen",
   "read-aloud",
+  "reading-light",
+  "voice-settings",
   "audio-file",
   "screens",
   "cover",
@@ -86,10 +91,15 @@
   "book-titles": "fine",
   "inside-cover": "inside",
   "read-aloud": "aloud",
-  "audio-file": "aloud",
+  "audio-file": "audiofile",
   "thump": "thump",
   "passages": "church",
   "day-verse": "church",
-  "updates": "updates"
+  "updates": "updates",
+  "spoken-words": "aloud",
+  "word-times": "aloud",
+  "voice-list": "aloud",
+  "reading-light": "aloud",
+  "voice-settings": "aloud"
  }
 }

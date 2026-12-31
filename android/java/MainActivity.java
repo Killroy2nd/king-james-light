@@ -15,6 +15,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;  //@ aloud
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -54,6 +55,15 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33)
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::goBack);
     }
+
+//@begin aloud
+    @Override protected void onResume() { super.onResume(); device.backAgain(); }       // voices may have been added meanwhile
+
+    void keepOn(boolean on) {
+        int flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+        if (on) getWindow().addFlags(flag); else getWindow().clearFlags(flag);
+    }
+//@end
 
     @Override protected void onDestroy() {
         device.close();

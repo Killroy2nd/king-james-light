@@ -27,7 +27,8 @@ function pick(words, features) {
 /* Words that promise a feature. If the feature is not in an app, none of them may
    stand anywhere a person can read it: page, settings, tour, README, release notes. */
 const PROMISES = {
-  aloud: /read(ing|s)? (it )?aloud|\blisten|\bhear\b|audio|\bvoices?\b/i,
+  aloud: /read(ing|s)? (it )?aloud|\blisten|\bhear\b|\bvoices?\b/i,
+  audiofile: /audio|sound file/i,
   favorites: /favou?rite/i,
   compare: /\bcompar(e|ing|ison)|side by side/i,
   editions: /\beditions\b|1611|1769|hebrew|greek|translation|other languages|chinese|japanese|spanish|german|french|korean/i,

@@ -118,6 +118,30 @@ The words, your own few words, and where they stand. copyText puts text on the c
 - Gives: `verseMessage`, `copyText`
 - Uses: markup
 
+### WHAT THE VOICE SAYS
+`core/spoken-words.js`, 35 lines
+
+The voice gets a copy of the verse that is easy to say. The text itself never changes. For every letter the voice says, "at" remembers where it stands in the printed verse, so the spoken word can be shown on the page.
+
+- Gives: `EASY`, `spoken`, `onPage`, `wordSpots`
+- Uses: nothing else
+
+### WHEN EACH WORD IS SPOKEN
+`core/word-times.js`, 32 lines
+
+Many voices tell which word they say. Some do not. Then the time is worked out from the length of the words and the pauses at commas and stops, and set right at every verse.
+
+- Gives: `PAUSE`, `wordPlan`, `wordDue`, `learnPace`
+- Uses: spoken-words, read-aloud
+
+### CHOOSING A VOICE
+`core/voice-list.js`, 35 lines
+
+Gets the voices of a phone or computer as [{ name, lang, localService, default }] and puts them in a good order with names that people understand. localService means: it works without the internet.
+
+- Gives: `code`, `short`, `voicesFor`, `pickVoice`, `voiceLabels`
+- Uses: nothing else
+
 ## app: the screens
 
 These share the app's memory (where you are, your settings, your marks). `tools/build.js` joins them in the order of `parts.json`.
@@ -136,7 +160,7 @@ It is read after the page has drawn (see start.js). BOOKS = list of book names. 
 Two ways, with the same result:   one page:    the whole text lies packed inside the page and is opened at once   phone/desktop: the text lies in text/ book by book. The book you are in comes                first, so the page opens quickly; the others follow right after.
 
 - Gives: `textReady`, `textDone`, `getJson`, `loadBook`, `loadText`, `afterText`, `waitForText`
-- Uses: unpack, bible, settings, marks, chapter, screens, start
+- Uses: unpack, bible, settings, marks, chapter, read-aloud, screens, start
 
 ### SMALL HELPERS FOR THE PAGE
 `app/page-helpers.js`, 23 lines
@@ -147,20 +171,20 @@ $ finds an element by its id, el makes one, addWords writes a verse with italics
 - Uses: markup
 
 ### WHAT THE PHONE OR COMPUTER DOES FOR US
-`app/device.js`, 89 lines
+`app/device.js`, 91 lines
 
 Inside the phone app the browser part cannot save files or share by itself. There the app shell gives us window.KingJamesDevice with a few small jobs (see the android/ folder). In a normal browser "device" is null and the browser does it all.
 
 - Gives: `device`, `asked`, `askNumber`, `askDevice`, `giveFile`, `canShareText`, `shareText`, `toClipboard`, `deviceSpeech`, `newUtterance`
-- Uses: share-verse, settings, tap, pen, bookmark, quick-tabs, full-screen, screens, cover, start
+- Uses: share-verse, settings, tap, pen, bookmark, quick-tabs, full-screen, read-aloud, voice-settings, screens, cover, start
 
 ### WHERE YOU ARE, AND YOUR SETTINGS
-`app/settings.js`, 85 lines
+`app/settings.js`, 91 lines
 
 Kept in the browser's own memory on this device.
 
-- Gives: `pos`, `selected`, `draft`, `settings`, `view`, `tab`, `FONTS`, `remember`, `LITE`, `storeName`, `recall`, `applySettings`
-- Uses: device, page-layout, bookmark, quick-tabs, fine-look, screens, cover
+- Gives: `pos`, `selected`, `draft`, `settings`, `view`, `tab`, `FONTS`, `remember`, `LITE`, `storeName`, `recall`, `tapShows`, `applySettings`
+- Uses: device, page-layout, bookmark, quick-tabs, fine-look, voice-settings, screens, cover
 
 ### SAVING HIGHLIGHTS, NOTES AND PINS
 `app/marks.js`, 21 lines
@@ -176,7 +200,7 @@ The look of a mark is described in core/marks-check.js. "fav" is a favorite vers
 Turns the words into the page you see.
 
 - Gives: `reference`, `pinsAt`, `aiNotice`, `drawChapter`, `render`
-- Uses: markup, marks-check, bible, page-helpers, settings, marks, notes, tap, page-layout, scrolling, letter-marks-page, pen, pen-note, bookmark, quick-tabs, fine-look
+- Uses: markup, marks-check, voice-list, bible, page-helpers, settings, marks, notes, tap, page-layout, scrolling, letter-marks-page, pen, pen-note, bookmark, quick-tabs, fine-look, reading-light
 
 ### NOTES AND PINNED NOTES
 `app/notes.js`, 84 lines
@@ -192,7 +216,7 @@ The cards on the page and the box you type in.
 The box with colors and buttons, and pinching to change the text size.
 
 - Gives: `lastTap`, `tapVerse`, `wirePinch`, `select`, `deselect`, `toggle`, `highlight`
-- Uses: marks-check, settings, marks, chapter, page-layout, page-turn, quick-tabs
+- Uses: marks-check, settings, marks, chapter, page-layout, page-turn, quick-tabs, read-aloud, screens
 
 ### ONE PAGE OR TWO
 `app/page-layout.js`, 60 lines
@@ -203,12 +227,12 @@ Upright: the chapter is one long page. Sideways: two pages side by side (a "spre
 - Uses: settings, scrolling
 
 ### TURNING THE PAGE
-`app/page-turn.js`, 126 lines
+`app/page-turn.js`, 127 lines
 
 Upright a copy of the old page swings over; sideways one leaf flips over the middle, like a real book. goTo is the one way to move to another place.
 
 - Gives: `snapshot`, `flipLeaf`, `swingSheet`, `removeLeaves`, `goTo`, `turn`, `lastPage`
-- Uses: settings, chapter, tap, page-layout, sounds-on, scrolling, screens, cover
+- Uses: settings, chapter, tap, page-layout, sounds-on, scrolling, reading-light, screens, cover
 
 ### SOUND EFFECTS
 `app/sounds-on.js`, 15 lines
@@ -232,7 +256,7 @@ Type words or a place. The searching itself is in core/search-*.js.
 Your notes, highlights and bookmarks (and favorites), each on its own tab, with a search box.
 
 - Gives: `showStudy`
-- Uses: markup, letter-marks, settings, marks, chapter, page-turn, search-screen, pen-note, quick-tabs
+- Uses: markup, letter-marks, settings, marks, chapter, page-turn, search-screen, pen-note, quick-tabs, read-aloud
 
 ### BACK UP AND SHARE YOUR NOTES
 `app/backup.js`, 83 lines
@@ -346,13 +370,37 @@ By email, text message or the share menu of the phone.
 - Gives: `sendAt`, `fillNumbers`, `showSend`, `fillSend`, `sendMessage`, `previewSend`, `copyVerse`, `wireSend`
 - Uses: share-verse, bible, device, settings, chapter, page-layout, scrolling, pdf-screen
 
+### READING ALOUD
+`app/read-aloud.js`, 134 lines
+
+One verse is spoken at a time. When it ends, the next one starts, and at the end of a chapter the page turns and keeps going (unless Settings say to stop there). It uses the voices of your phone or computer. reading-light.js shows the word.
+
+- Gives: `speech`, `isReading`, `reading`, `turnNumber`, `utterance`, `pace`, `playerMessage`, `startReading`, `spokenLanguage`, `voiced`, `speakVerse`, `nextVerse`, `stepVerse`, `readFrom`, `pauseLabel`, `pauseReading`, `stopReading`
+- Uses: markup, spoken-words, voice-list, bible, device, settings, chapter, tap, reading-light, voice-settings, screens, start
+
+### SHOWING WHAT IS BEING READ
+`app/reading-light.js`, 114 lines
+
+The paragraph gets a soft color, the word a clear one, and the page moves along. The word is painted by the browser over the page (CSS.highlights). Nothing in the text is changed for it, so your own marks and notes stay as they are.
+
+- Gives: `following`, `movingUntil`, `readingBlock`, `clearLight`, `showVerse`, `pieceOf`, `showWord`, `keepInView`, `letGo`, `followAgain`, `backToReading`, `lightAgain`, `wireLetGo`, `wordLight`
+- Uses: spoken-words, word-times, settings, tap, page-layout, page-turn, scrolling, read-aloud, screens, start
+
+### SETTINGS FOR READING ALOUD
+`app/voice-settings.js`, 77 lines
+
+On or off, voice, speed, pitch, a try, and the way to the phone's own voice settings.
+
+- Gives: `TRY`, `voiceCache`, `knownVoices`, `mayUse`, `mayUse`, `loadVoices`, `showVoiceSettings`, `voiceChanged`, `stopTrying`, `tryVoice`, `wireReading`, `firstOnScreen`
+- Uses: markup, spoken-words, voice-list, device, settings, page-layout, read-aloud, reading-light, screens, start
+
 ### SCREENS, AND CHOOSING A BOOK AND CHAPTER
-`app/screens.js`, 60 lines
+`app/screens.js`, 67 lines
 
 Switches between the screens at the bottom.
 
-- Gives: `SCREENS`, `isReading`, `showView`, `pickBook`, `pickChapter`, `choose`
-- Uses: bible, settings, page-layout, page-turn, study, scrolling, bookmark, send
+- Gives: `SCREENS`, `isReading`, `closeAudio`, `showView`, `openSettings`, `pickBook`, `pickChapter`, `choose`
+- Uses: bible, settings, page-layout, page-turn, study, scrolling, bookmark, send, read-aloud, reading-light, voice-settings
 
 ### THE CLOSED BIBLE
 `app/cover.js`, 105 lines
@@ -360,7 +408,7 @@ Switches between the screens at the bottom.
 A box built from flat pieces placed in 3D by the style sheet.
 
 - Gives: `START_ANGLE`, `angle`, `turnBook`, `grains`, `grain`, `dressCover`, `behindCover`, `showCover`, `closeBook`
-- Uses: settings, tap, page-layout, sounds-on
+- Uses: settings, tap, page-layout, sounds-on, read-aloud, screens
 
 ### OPENING THE CLOSED BIBLE
 `app/cover-open.js`, 95 lines
@@ -387,12 +435,12 @@ The buttons for PDFs. The file itself is made in core/pdf-*.js.
 - Uses: marks-check, pdf-bible, bible, text-loading, device, settings, marks, chapter, send, save-file
 
 ### CONNECTING THE BUTTONS
-`app/buttons.js`, 137 lines
+`app/buttons.js`, 126 lines
 
 Every button, switch and key of the screens.
 
 - Gives: `wireUp`
-- Uses: marks-check, bible, settings, chapter, notes, tap, page-turn, search-screen, study, backup, scrolling, pen, reader-buttons, quick-tabs-touch, tour, full-screen, fine-look, hold-copy, send, screens, cover, pdf-screen, start
+- Uses: marks-check, bible, settings, chapter, notes, tap, page-turn, search-screen, study, backup, scrolling, pen, reader-buttons, quick-tabs-touch, tour, full-screen, fine-look, hold-copy, send, read-aloud, voice-settings, screens, cover, pdf-screen, start
 
 ### START THE APP
 `app/start.js`, 39 lines

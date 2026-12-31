@@ -12,7 +12,11 @@
 .verse .star{margin-right:.2em;color:var(--accent)}
 body.redletters .jesus{color:var(--red)}  /*@ red */
 .verse.sel{outline:2px dashed var(--accent)}
-.verse.speaking{box-shadow:0 0 0 2px var(--accent)}  /*@ aloud */
+/*@begin aloud */
+.verse.speaking{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.verse.speaking:not([class*="hl-"]){background:color-mix(in srgb,var(--accent) 16%,transparent)}
+::highlight(spoken){background-color:var(--accent);color:var(--page)}
+/*@end */
 .verse.flash{animation:flash 1.6s}
 @keyframes flash{30%{box-shadow:0 0 0 4px var(--accent)}}
 .hl-yellow{background:var(--yellow)}.hl-green{background:var(--green)}.hl-blue{background:var(--blue)}

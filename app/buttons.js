@@ -22,7 +22,7 @@ function wireUp() {
 //@end
   wireInside();  //@ inside
   $("pickerShut").onclick = () => { $("picker").close(); showView("read"); goTo(0, 0); closeBook(false); };
-  $("openDisplay").onclick = () => $("display").showModal();
+  $("openDisplay").onclick = openSettings;
   $("aboutOpen").onclick = () => $("about").showModal();
   wireUpdates();  //@ updates
   document.querySelectorAll("[data-close]").forEach(btn => btn.onclick = () => btn.closest("dialog").close());
@@ -80,7 +80,7 @@ function wireUp() {
   wireHoliday();  //@ holiday
   $("makePdf").onclick = savePdf;
 //@begin editions
-  $("edition").onchange = e => { stopReading(); settings.edition = e.target.value; useEdition(); applySettings(); loadVoices(); render(); showView(view); };
+  $("edition").onchange = e => { stopReading(); settings.edition = e.target.value; useEdition(); applySettings(); render(); showView(view); };
 //@end
 //@begin compare
   Object.entries(EDITIONS).forEach(([key, e]) => {
@@ -98,23 +98,12 @@ function wireUp() {
 //@end
   $("onlyDiff").onchange = showCompare;  //@ compare
   $("nextDiff").onclick = nextDifference;  //@ compare
-  $("audioFile").onclick = makeAudio;  //@ aloud
-  $("audioSave").onclick = saveAudio;  //@ aloud
-  $("audioClose").onclick = closeAudio;  //@ aloud
+  $("audioFile").onclick = makeAudio;  //@ audiofile
+  $("audioSave").onclick = saveAudio;  //@ audiofile
+  $("audioClose").onclick = closeAudio;  //@ audiofile
   $("compareHere").onclick = () => { const v = selected; deselect(); $("onlyDiff").checked = false; showView("compare"); $("c" + v)?.scrollIntoView({ block: "center" }); };  //@ compare
 
-//@begin aloud
-  // Read aloud
-  $("listen").onclick = () => startReading(selected ?? 0);
-  $("listenHere").onclick = () => startReading(selected);
-  $("pause").onclick = pauseReading;
-  $("stop").onclick = stopReading;
-  $("rate").onchange = e => { settings.rate = e.target.value; applySettings(); if (reading && !reading.paused) speakVerse(); };
-  $("voice").onchange = e => { settings.voice = e.target.value; applySettings(); if (reading && !reading.paused) speakVerse(); };
-  loadVoices();
-  speech?.addEventListener?.("voiceschanged", loadVoices);
-  addEventListener("pagehide", stopReading);
-//@end
+  wireReading();  //@ aloud
 
   // Keyboard arrows turn pages (but not while typing)
   addEventListener("keydown", e => {

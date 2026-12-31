@@ -1,3 +1,18 @@
+# King James Light 1.1.0
+
+New: reading aloud is now in the small edition too.
+
+- The verse that is read is tinted, and the word being spoken is marked. The page moves along.
+- Scroll away and the voice reads on. "Back to the reading" brings you back.
+- Tap a verse and choose "Read from here". Pause goes on at the same word. Two arrows go one verse back or on.
+- In the settings: on or off, voice, speed, pitch, a "Try it" button, and the way to the voice settings of your phone.
+- Voices that need the internet are marked. The app takes one only if you choose it.
+
+Good to know:
+
+- Your notes and settings stay when you install this over the older version.
+- Some voices do not say which word they are at. Then the app works it out, and the mark can be a word early or late.
+
 # King James Light 1.0.0
 
 The first release. Free.

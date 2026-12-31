@@ -60,7 +60,7 @@ function swingSheet(forward, old) {
 const removeLeaves = () => document.querySelectorAll(".leaf,.flip").forEach(e => e.remove());
 
 function goTo(b, c, verse, fromReader, atEnd) {
-  if (!fromReader) stopReading();       // moving by hand ends the read-aloud
+  if (!fromReader) letGo();             // the voice reads on, the page goes where you want  //@ aloud
   closeAudio();
   const comparing = view === "compare" && verse === undefined; //@ compare
   const comparing = false; //@ !compare
@@ -103,7 +103,8 @@ function turn(step) {
   if (view === "read" && isSpread()) {
     const next = spread + step;
     if (next >= 0 && next <= lastSpread()) {
-      stopReading(); closeAudio(); deselect(); removeLeaves();
+      letGo();  //@ aloud
+      closeAudio(); deselect(); removeLeaves();
       const old = snapshot();
       showSpread(next);
       noteAnchor();

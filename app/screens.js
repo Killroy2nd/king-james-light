@@ -6,12 +6,14 @@ SCREENS.push("compare"); //@ compare
 SCREENS.push("words"); //@ words
 SCREENS.push("maps"); //@ maps
 //@begin !aloud
-const isReading = () => false, stopReading = () => {}, closeAudio = () => {};     // this app has no voice
+const isReading = () => false, stopReading = () => {};     // this app has no voice
 //@end
+const closeAudio = () => {}; //@ !audiofile
 
 function showView(name) {
   const changed = view !== name;
   view = name;
+  if (name !== "read") letGo();  //@ aloud
   SCREENS.forEach(n => { if ($(n + "View")) $(n + "View").hidden = n !== name; });
   document.querySelectorAll("[data-view]").forEach(btn => {
     if (btn.dataset.view === name) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
@@ -24,6 +26,11 @@ function showView(name) {
   if (name === "maps") showMaps();  //@ maps
   if (changed) { layout(); window.scrollTo(0, 0); if (name === "read" && scrolling() && TEXT.length) scrollToChapter(); }
   toolsFor(name);
+}
+
+function openSettings() {
+  loadVoices();  //@ aloud
+  $("display").showModal();
 }
 
 /* First pick a book, then pick a chapter */

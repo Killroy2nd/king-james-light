@@ -54,7 +54,6 @@ function drawChapter(b, c) {
     const hl = marks[hlId(b, c, v)];
     if (hl && COLORS.includes(hl.color)) verse.classList.add("hl-" + hl.color);
     if (current && selected === v) verse.classList.add("sel");
-    if (reading && reading.b === b && reading.c === c && reading.v === v) verse.classList.add("speaking");  //@ aloud
     verse.onclick = e => {
       if (pen) return;
       if (placing) return placeMark(b, c, v);
@@ -100,4 +99,5 @@ function render() {
   $("where").textContent = `${BOOKS[b]} ${c + 1}  \u25BE`;
   layout();
   drawTabs();
+  lightAgain();  //@ aloud
 }

@@ -51,7 +51,7 @@ function select(v) {
   selected = v;
   document.querySelectorAll(".verse").forEach(e => e.classList.toggle("sel", e.id === "v" + v));
   $("actionRef").textContent = reference(pos.b, pos.c, v);
-  $("audioFile").hidden = !canMakeAudio() || !!EDITIONS[settings.edition].pack;      // that voice only knows English  //@ aloud
+  $("audioFile").hidden = !canMakeAudio() || !!EDITIONS[settings.edition].pack;      // that voice only knows English  //@ audiofile
   $("favorite").classList.toggle("on", !!marks[`fav-${pos.b}-${pos.c}-${v}`]);  //@ favorites
   $("bookmark").classList.toggle("on", !!marks[`mark-${pos.b}-${pos.c}-${v}`]);
   $("actions").hidden = false;

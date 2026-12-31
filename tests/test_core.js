@@ -36,6 +36,21 @@ let n = 0; const ok = (name, a, b = true) => { assert.deepStrictEqual(a, b, name
     ok("every verse of the day exists", m["day-verse"].DAY_VERSES.every(q => P.parsePassage(q, books, text).length === 1));
     ok("a new verse every day", m["day-verse"].dayEntry([1, 2, 3], "2026-12-31") !== m["day-verse"].dayEntry([1, 2, 3], "2027-01-01"));
   }
+  if (m["spoken-words"]) {
+    const S = m["spoken-words"], W = m["word-times"], L = m["voice-list"], all = text.flatMap((b, i) => b.flatMap((c, j) => c.map((w, k) => m.markup.plain(w))));
+    const easy = x => x.toLowerCase().replace(/\u2019/g, "'");
+    ok("each spoken letter points at the same printed letter, in every verse", all.every(w => { const { say, at } = S.spoken(w); return say.length === at.length && [...say].every((x, i) => /[\u00e6\u00c6]/.test(w[at[i]]) || easy(x) === easy(w[at[i]])); }));
+    ok("every printed letter is spoken", all.every(w => { const seen = new Set(S.spoken(w).at); return [...w].every((x, i) => !/[A-Za-z]/.test(x) || seen.has(i)); }));
+    ok("no paragraph sign, number or LORD in capitals is said", all.some(w => /\u00b6|[A-Z]{2}|\d/.test(S.spoken(w).say)), false);
+    const p = S.spoken("The LORD is my \u00feat", "Psalm 23."); ok("words before the verse are not on the page", [p.say.slice(0, 18), S.onPage(p.at, 0, 5), S.onPage(p.at, 14, 18)], ["Psalm 23. The Lord", null, [4, 8]]);
+    const o = S.spoken("in \u00fee beginning"); ok("short signs of 1611", [o.say, S.onPage(o.at, 3, 6)], ["in the beginning", [3, 5]]);
+    ok("words cut", S.wordSpots("Jesus wept.").length, 2); ok("Chinese words cut", S.wordSpots("\u8d77\u521d\u795e\u521b\u9020\u5929\u5730").length > 1);
+    ok("every word has its time, one after the other", all.every(w => { const q = W.wordPlan(S.spoken(w).say); return q.words.every((x, i) => i === 0 || x.begin > q.words[i - 1].begin) && q.words.every(x => x.begin < q.total); }));
+    ok("the word that is due", (q => { const w = W.wordDue(q, q.total); return "Jesus wept.".slice(w.from, w.to); })(W.wordPlan("Jesus wept.")), "wept."); ok("pace is learned, within limits", [W.learnPace(15, 100, 5) > 15, W.learnPace(15, 5, 5), W.learnPace(15, 9000, 1)], [true, 15, 60]);
+    const V = [{ name: "en-us-x-aaa-network", lang: "en-US", localService: false, default: true }, { name: "en-gb-x-bbb-local", lang: "en-GB", localService: true }, { name: "en-us-x-ccc-local", lang: "en-US", localService: true }, { name: "es-es-x-ddd-network", lang: "es-ES", localService: false }];
+    ok("offline voice first", L.pickVoice(V, "en-US", "").name, "en-us-x-ccc-local"); ok("the chosen voice", L.pickVoice(V, "en-US", "en-us-x-aaa-network").name, "en-us-x-aaa-network"); ok("never an internet voice unasked", L.pickVoice(V, "es-ES", ""), null);
+    ok("names people understand", L.voiceLabels(V, "en-US").map(x => x.label), ["United States 1 (works offline)", "United Kingdom 1 (works offline)", "United States 2 (needs internet)"]);
+  }
   if (m["book-titles"]) ok("66 titles", m["book-titles"].BOOK_TITLES.length, 66);
   if (fs.existsSync(path.join(__dirname, "../data/packs/lang-dict.js"))) {
     const packed = fs.readFileSync(path.join(__dirname, "../data/packs/lang-dict.js"), "utf8").match(/"(H4sI[^"]+)"/)[1];

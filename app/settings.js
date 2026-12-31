@@ -7,7 +7,7 @@ let draft = null;                // the note you are typing right now, or null
 const settings = { size: 20, font: "classic", theme: "paper", animate: true, sounds: true, twoPages: true, showCover: true, tap: {}, tapOpen: "double", dropCap: true, runHead: true, fullCorner: "top right", turning: "swipe", titles: true, pinch: true, pen: "yellow", sendAs: "text", related: null,
   tabs: true, tabSide: "right", tabStrength: 60, tabWidth: 18, allTabs: false, toured: false, tourAlways: false, toolButton: "tab",
   cover: { material: "leather", color: "#4a1f17", letters: "#e3bd62", name: "" },
-  rate: "1", voice: "", //@ aloud
+  aloud: true, rate: "1", pitch: "1", voices: {}, readOn: true, //@ aloud
   compare: ["cambridge", "standard", "original"], //@ compare
   bookTitles: true, gilt: true, grain: true, //@ fine
   favTabs: false, //@ favorites
@@ -32,6 +32,12 @@ const LITE = document.documentElement.classList.contains("lite");   // the strip
 const storeName = key => (LITE && key === "settings" ? "kjvl-" : "kjv-") + key;
 function recall(key, fallback) {
   try { const v = JSON.parse(localStorage.getItem(storeName(key))); return v ?? fallback; } catch (e) { return fallback; }
+}
+
+/* Which extra buttons the tap box shows. "Read from here" is there from the start */
+function tapShows(name) {
+  if (name === "listen" && !settings.aloud) return false;  //@ aloud
+  return settings.tap[name] ?? name === "listen";
 }
 
 function applySettings() {
@@ -71,13 +77,13 @@ function applySettings() {
   $("tapStyle").value = settings.tapOpen;
   $("holdCopy").checked = settings.holdCopy;
   document.body.classList.toggle("holdcopy", !!settings.holdCopy);
-  $("audioChoice").hidden = !canMakeAudio();  //@ aloud
-  document.querySelectorAll("[data-show]").forEach(box => box.checked = !!settings.tap[box.dataset.show]);
-  document.querySelectorAll("[data-tap]").forEach(btn => btn.classList.toggle("off", !settings.tap[btn.dataset.tap]));
+  $("audioChoice").hidden = !canMakeAudio();  //@ audiofile
+  document.querySelectorAll("[data-show]").forEach(box => box.checked = tapShows(box.dataset.show));
+  document.querySelectorAll("[data-tap]").forEach(btn => btn.classList.toggle("off", !tapShows(btn.dataset.tap)));
   document.body.classList.toggle("doubletap", settings.tapOpen === "double");
   $("pickerMaps").hidden = !settings.maps;  //@ maps
   if (!settings.maps && view === "maps") showView("read");  //@ maps
-  $("rate").value = settings.rate;  //@ aloud
+  showVoiceSettings();  //@ aloud
   document.body.classList.toggle("redletters", settings.red);  //@ red
   if (TEXT.length && $("page").firstElementChild) layout();
   device?.barColor?.(getComputedStyle($("where").parentElement).backgroundColor);     // the phone's own bars take our color

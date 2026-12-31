@@ -47,8 +47,8 @@ mark.found{background:#ffd84d;color:#241a0e;border-radius:3px;padding:0 1px}
 label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
 .hint{color:var(--dim);font-size:14px}
 svg.ic{width:1em;height:1em;fill:currentColor;vertical-align:-.12em}
-#audioPlayer{width:100%}  /*@ aloud */
-#audioBox p{margin:6px 0}  /*@ aloud */
+#audioPlayer{width:100%}  /*@ audiofile */
+#audioBox p{margin:6px 0}  /*@ audiofile */
 input[type=color]{width:64px;height:38px;padding:3px;cursor:pointer}
 .cmp{border-top:1px solid var(--line);padding:10px 0;font-family:var(--font);font-size:var(--size);line-height:1.55}  /*@ compare */
 .cmp b{font-family:system-ui,sans-serif;font-size:13px;color:var(--accent)}  /*@ compare */

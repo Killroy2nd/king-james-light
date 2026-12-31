@@ -29,7 +29,8 @@ body.penning .gap{visibility:hidden}
   border-radius:14px;box-shadow:0 6px 24px #0005;padding:10px;width:min(94vw,520px);text-align:center}
 .float div{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 #player div{margin-top:0} /*@ aloud */
-#player select{max-width:150px} /*@ aloud */
+#aloudSettings,#tapSettings{scroll-margin-top:52px}
+#player svg{pointer-events:none} #backToReading{margin-bottom:8px} #aloudSettings #voice{width:100%} #rateNow,#pitchNow{margin-left:auto;margin-right:10px;color:var(--dim)} /*@ aloud */
 .swatch{width:34px;height:34px;border-radius:50%;padding:0}
 
 /* ---------- Pop-up boxes: choose a passage, display settings ---------- */
