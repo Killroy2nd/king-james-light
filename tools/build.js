@@ -16,7 +16,7 @@ const listIn = folder => fs.existsSync(path.join(ROOT, folder)) ? fs.readdirSync
 /** What this app is, with the separate parts worked out */
 function readEditionFile() {
   const e = JSON.parse(read("edition.json")), extra = e.separateParts || [];
-  return { ...e, voiceFile: extra.includes("voice"), languages: [...e.languages, ...(extra.includes("korean") ? ["ko"] : [])] };
+  return { ...e, features: [...e.features, ...extra], voiceFile: extra.includes("voice"), languages: [...e.languages, ...(extra.includes("korean") ? ["ko"] : [])] };
 }
 
 /** The whole program as one text. The core parts are real modules; joined, their
@@ -52,7 +52,7 @@ function fillPage(edition, fill) {
     __BODY__: listIn("page/body").map(f => pick(read("page/body/" + f), edition.features)).join("\n"), ...fill };
   let page = read("page/page.html");
   for (const [word, value] of Object.entries(all)) page = page.replace(word, () => value);
-  return page.replaceAll("__VERSION__", edition.version);
+  return page.replaceAll("__VERSION__", edition.version).replaceAll("__TITLE__", edition.title);
 }
 
 /** The files with languages and dictionaries that belong to this app */
@@ -98,7 +98,7 @@ function buildFolder(edition, bible) {
 /** Stops the build when the app, its README or its release notes promise something it cannot do */
 function checkPromises(edition) {
   const texts = { "the program": quoted(joinProgram(edition).replace(/^const (RELATED|OLD_SAME|AS_PRINTED) = [\s\S]*?\];?\n/gm, "")), "the page": shown(fillPage(edition, { __STYLE__: "", __PROGRAM__: "", __DATA__: "" })) };
-  for (const f of ["README.md", "RELEASE_NOTES.md", "android/description.txt"]) if (fs.existsSync(path.join(ROOT, f))) texts[f] = read(f).split("\n");
+  for (const f of ["README.md", "LICENSES.md", "RELEASE_NOTES.md", "android/description.txt"]) if (fs.existsSync(path.join(ROOT, f))) texts[f] = read(f).split("\n");
   const found = brokenPromises(edition.features, texts);
   if (found.length) throw new Error("This app promises things it does not have:\n  " + found.join("\n  "));
 }

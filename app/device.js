@@ -47,6 +47,7 @@ function toClipboard(text) {
 /* A voice of the phone that looks like the browser's own speechSynthesis */
 function deviceSpeech() {
   let now = 0;
+  window.KingJamesVoices = () => loadVoices();           // the phone's voices are ready a moment later
   return {
     getVoices: () => JSON.parse(device.voices()),
     cancel() { delete asked[now]; device.stopSpeaking(); },

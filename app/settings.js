@@ -80,5 +80,6 @@ function applySettings() {
   $("rate").value = settings.rate;  //@ aloud
   document.body.classList.toggle("redletters", settings.red);  //@ red
   if (TEXT.length && $("page").firstElementChild) layout();
+  device?.barColor?.(getComputedStyle($("where").parentElement).backgroundColor);     // the phone's own bars take our color
   remember("settings", settings);
 }

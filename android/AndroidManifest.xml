@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [PHONE APP: WHAT IT MAY DO]  There is no permission in this file, on purpose: no internet, no contacts, no files. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="__PACKAGE__" android:versionCode="__CODE__" android:versionName="__VERSION__">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+  <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries> <!--@ aloud -->
+  <application android:label="@string/name" android:icon="@drawable/icon" android:theme="@style/App" android:hasFragileUserData="true" android:enableOnBackInvokedCallback="true"
+    android:allowBackup="true" android:fullBackupContent="@xml/backup_old" android:dataExtractionRules="@xml/backup" android:usesCleartextTraffic="false">
+    <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+    <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+      <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+    </activity>
+    <provider android:name=".Shared" android:authorities="__PACKAGE__.shared" android:exported="false" android:grantUriPermissions="true" />
+  </application>
+</manifest>

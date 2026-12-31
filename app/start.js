@@ -4,6 +4,7 @@
 async function start(kept) {
   Object.entries(EDITIONS).forEach(([key, e]) => $("edition").add(new Option(e.name, key)));  //@ editions
 
+  if (device?.isDark?.()) settings.theme = "night";      // the first time only: your own choice comes next
   Object.assign(settings, recall("settings", {}));
   settings.cover = { material: "leather", color: "#4a1f17", letters: "#e3bd62", name: "", ...settings.cover };
   if (!EDITIONS[settings.edition]) settings.edition = "cambridge"; //@ editions

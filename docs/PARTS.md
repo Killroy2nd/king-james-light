@@ -147,7 +147,7 @@ $ finds an element by its id, el makes one, addWords writes a verse with italics
 - Uses: markup
 
 ### WHAT THE PHONE OR COMPUTER DOES FOR US
-`app/device.js`, 88 lines
+`app/device.js`, 89 lines
 
 Inside the phone app the browser part cannot save files or share by itself. There the app shell gives us window.KingJamesDevice with a few small jobs (see the android/ folder). In a normal browser "device" is null and the browser does it all.
 
@@ -155,12 +155,12 @@ Inside the phone app the browser part cannot save files or share by itself. Ther
 - Uses: share-verse, settings, tap, pen, bookmark, quick-tabs, full-screen, screens, cover, start
 
 ### WHERE YOU ARE, AND YOUR SETTINGS
-`app/settings.js`, 84 lines
+`app/settings.js`, 85 lines
 
 Kept in the browser's own memory on this device.
 
 - Gives: `pos`, `selected`, `draft`, `settings`, `view`, `tab`, `FONTS`, `remember`, `LITE`, `storeName`, `recall`, `applySettings`
-- Uses: page-layout, bookmark, quick-tabs, fine-look, screens, cover
+- Uses: device, page-layout, bookmark, quick-tabs, fine-look, screens, cover
 
 ### SAVING HIGHLIGHTS, NOTES AND PINS
 `app/marks.js`, 21 lines
@@ -387,7 +387,7 @@ The buttons for PDFs. The file itself is made in core/pdf-*.js.
 - Uses: marks-check, pdf-bible, bible, text-loading, device, settings, marks, chapter, send, save-file
 
 ### CONNECTING THE BUTTONS
-`app/buttons.js`, 135 lines
+`app/buttons.js`, 136 lines
 
 Every button, switch and key of the screens.
 
@@ -395,9 +395,9 @@ Every button, switch and key of the screens.
 - Uses: marks-check, bible, settings, chapter, notes, tap, page-turn, search-screen, study, backup, scrolling, pen, reader-buttons, quick-tabs-touch, tour, full-screen, fine-look, hold-copy, send, screens, cover, pdf-screen, start
 
 ### START THE APP
-`app/start.js`, 38 lines
+`app/start.js`, 39 lines
 
 Unpacks the text, reads your settings and draws the first page.
 
 - Gives: `start`
-- Uses: bible, text-loading, settings, chapter, scrolling, tour, screens, cover, cover-open, buttons
+- Uses: bible, text-loading, device, settings, chapter, scrolling, tour, screens, cover, cover-open, buttons
