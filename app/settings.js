@@ -7,7 +7,7 @@ let draft = null;                // the note you are typing right now, or null
 const settings = { size: 20, font: "classic", theme: "paper", animate: true, sounds: true, twoPages: true, showCover: true, tap: {}, tapOpen: "double", dropCap: true, runHead: true, fullCorner: "top right", turning: "swipe", titles: true, pinch: true, pen: "yellow", sendAs: "text", related: null,
   tabs: true, tabSide: "right", tabStrength: 60, tabWidth: 18, allTabs: false, toured: false, tourAlways: false, toolButton: "tab",
   cover: { material: "leather", color: "#4a1f17", letters: "#e3bd62", name: "" },
-  aloud: true, rate: "1", pitch: "1", voices: {}, readOn: true, //@ aloud
+  aloud: true, rate: "1", pitch: "1", voices: {}, myVoices: {}, readOn: true, //@ aloud
   compare: ["cambridge", "standard", "original"], //@ compare
   bookTitles: true, gilt: true, grain: true, //@ fine
   favTabs: false, //@ favorites

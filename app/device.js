@@ -76,6 +76,7 @@ const newUtterance = words => window.SpeechSynthesisUtterance && !device?.speak 
 /* The back button of the phone: close what is open. False = nothing was open */
 window.KingJamesBack = () => {
   const box = [...document.querySelectorAll("dialog[open]")].pop();
+  if (box?.id === "display" && settingsBack()) return true;
   if (box) { box.close(); return true; }
   if (!$("cover").hidden) {
     if (game) { showCover(); return true; } //@ thump

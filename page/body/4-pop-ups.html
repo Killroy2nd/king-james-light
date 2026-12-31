@@ -16,103 +16,166 @@
   <p class="hint">Saved as you type.</p>
 </dialog>
 <!--@end -->
-<dialog id="display">
-  <div class="top"><strong>Settings</strong><button data-close>Done</button></div>
-  <label>Edition to read <select id="edition"></select></label>  <!--@ editions -->
-  <p class="hint" id="editionHint"></p>  <!--@ editions -->
-  <label>Text size <span><button id="smaller" aria-label="Smaller text">A&minus;</button> <button id="bigger" aria-label="Bigger text">A+</button></span></label>
-  <label>Font <select id="font"><option value="classic">Classic</option><option value="times">Times</option><option value="modern">Modern</option><option value="garamond">Garamond</option><option value="baskerville">Baskerville</option></select></label>
-  <label>Text size slider <input type="range" id="sizeSlide" min="14" max="40" step="1"></label>
-  <label>Move through the Bible by <select id="turning"><option value="swipe">Turning pages</option><option value="scroll">Scrolling</option></select></label>
-  <label>Psalm titles and letter endings <input type="checkbox" id="titles"></label>
-  <label>Pinch to change text size <input type="checkbox" id="pinch"></label>
-  <label>Theme <select id="theme"><option value="paper">Paper</option><option value="sepia">Sepia</option><option value="night">Night</option>
-    <option value="candle">Candlelight</option><!--@ fine -->
-    <option value="custom">Custom</option></select></label>
-  <div id="customColors" hidden>
-    <label>Around the page <input type="color" data-color="bg"></label>
-    <label>Page <input type="color" data-color="page"></label>
-    <label>Text <input type="color" data-color="ink"></label>
-    <label>Headings and buttons <input type="color" data-color="accent"></label>
+<!-- ===================== SETTINGS =====================
+     Five groups (app/settings-groups.js). One row = <label><span>Name<small>one short line</small></span> control</label>.
+     Rows stand in frames (class rows), rare things under <details class="more">. Ctrl+F: [GROUP: -->
+<dialog id="display" data-at="">
+  <div class="top"><button id="settingsBack" class="quiet" aria-label="Back to all settings" hidden>&#8249;</button><strong id="settingsTitle">Settings</strong><button data-close>Done</button></div>
+  <div id="settingsList">
+    <button data-open="reading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9.500 4.500 6.500 4 3 4.500v14c3.500-.500 6.500 0 9 1.500 2.500-1.500 5.500-2 9-1.500v-14C17.500 4 14.500 4.500 12 6zm0 0v14"/></svg><span><b>Reading</b><small>Text size, font, what a tap does</small></span></button>
+    <button data-open="listening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg><span><b>Listening</b><small>Voice and speed</small></span></button>  <!--@ aloud -->
+    <button data-open="look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18zM12 3a9 9 0 0 1 0 18z"/></svg><span><b>Look</b><small>Theme, first letters, sounds</small></span></button>
+    <button data-open="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM19 15h-5v5M8.500 9h7M8.500 12.500h4"/></svg><span><b>Notes and backup</b><small>Keep a copy, side tabs</small></span></button>
+    <button data-open="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.200v.300"/></svg><span><b>About and update</b><small>Version, tour, sources</small></span></button>
+    <button id="closeBible">Close the Bible</button>
   </div>
-  <label>Words of Jesus in red <input type="checkbox" id="redLetters"></label>  <!--@ red -->
-  <label>Bookmark and pen button <select id="toolButton"><option value="tab">Tab on the side</option><option value="bubble">Round button</option><option value="none">Hidden</option></select></label>
-  <label>Way out of full screen sits <select id="fullCorner"><option value="top right">Top right</option><option value="top left">Top left</option><option value="bottom right">Bottom right</option><option value="bottom left">Bottom left</option></select></label>
-  <div>
-    <strong>Fine Bible look</strong>
-    <label>Large first letter <input type="checkbox" id="dropCap"></label>
-    <label>Running head <input type="checkbox" id="runHead"></label>
-    <label>Book title pages <input type="checkbox" id="bookTitles"></label>  <!--@ fine -->
-    <label>Silk ribbon and gilt edges <input type="checkbox" id="gilt"></label>  <!--@ fine -->
-    <label>Paper grain and leather tabs <input type="checkbox" id="grain"></label>  <!--@ fine -->
-  </div>
-  <label>Page-turn animation <input type="checkbox" id="animate"></label>
-  <label>Sounds <input type="checkbox" id="sounds"></label>
-  <label>Two pages when turned sideways <input type="checkbox" id="twoPages"></label>
-  <label>Start with the closed Bible <input type="checkbox" id="showCover"></label>
-<!--@begin aloud -->
-  <div id="aloudSettings">
-    <strong>Read aloud</strong>
-    <label>Reading aloud <input type="checkbox" id="aloud"></label>
-    <div id="aloudChoices">
-      <label class="stack">Voice <select id="voice"></select></label>
-      <p class="hint" id="voiceHint" role="status"></p>
-      <label>Speed <span id="rateNow"></span> <input type="range" id="rate" min="0.5" max="2" step="0.05"></label>
-      <label id="pitchRow">Pitch <span id="pitchNow"></span> <input type="range" id="pitch" min="0.5" max="1.5" step="0.05"></label>
-      <label>Go on into the next chapter <input type="checkbox" id="readOn"></label>
-      <button id="tryVoice">Try it</button> <button id="phoneVoices">Voice settings of the phone</button>
-      <p class="hint">Tap a verse and choose "Read from here" to start there.</p>
+  <div id="settingsPage">
+
+  <!-- [GROUP: READING] -->
+  <section data-group="reading">
+    <div class="rows">  <!--@ editions -->
+      <label><span>Edition to read</span> <select id="edition"></select></label>  <!--@ editions -->
+      <p class="hint" id="editionHint"></p>  <!--@ editions -->
+    </div>  <!--@ editions -->
+    <div class="rows">
+      <div class="row sizeRow"><span>Text size</span> <span><button id="smaller" aria-label="Smaller text">A&minus;</button><input type="range" id="sizeSlide" aria-label="Text size" min="14" max="40" step="1"><button id="bigger" aria-label="Bigger text">A+</button></span></div>
+      <label><span>Font</span> <select id="font"><option value="classic">Classic</option><option value="times">Times</option><option value="modern">Modern</option><option value="garamond">Garamond</option><option value="baskerville">Baskerville</option></select></label>
+      <label><span>Move by</span> <select id="turning"><option value="swipe">Turning pages</option><option value="scroll">Scrolling</option></select></label>
+      <label><span>Two pages at once<small>When the screen is wide or turned</small></span> <input type="checkbox" id="twoPages"></label>
+      <label><span>Psalm titles and letter endings</span> <input type="checkbox" id="titles"></label>
+      <label><span>Words of Jesus in red</span> <input type="checkbox" id="redLetters"></label>  <!--@ red -->
     </div>
-  </div>
+    <h3>When you tap a verse</h3>
+    <div class="rows" id="tapSettings">
+      <label><span>Open the box with</span> <select id="tapStyle"><option value="double">Two taps</option><option value="single">One tap</option><option value="off">Off</option></select></label>
+      <label><span>Press and hold to copy</span> <input type="checkbox" id="holdCopy"></label>
+    </div>
+    <details class="more"><summary>More: buttons in the box</summary>
+      <p class="hint">Colors and Note always show. Add what else you want.</p>
+      <div class="rows">
+        <label><span>Pin above and below</span> <input type="checkbox" data-show="pin"></label>
+        <label><span>Favorite</span> <input type="checkbox" data-show="fav"></label>  <!--@ favorites -->
+        <label><span>Bookmark</span> <input type="checkbox" data-show="mark"></label>
+        <label><span>Read from here</span> <input type="checkbox" data-show="listen"></label>  <!--@ aloud -->
+        <label id="audioChoice"><span>Audio file</span> <input type="checkbox" data-show="audio"></label>  <!--@ audiofile -->
+        <label><span>Compare</span> <input type="checkbox" data-show="compare"></label>  <!--@ compare -->
+        <label><span>Old words</span> <input type="checkbox" data-show="words"></label>  <!--@ words -->
+      </div></details>
+    <details class="more"><summary>More: fingers and full screen</summary>
+      <div class="rows">
+        <label><span>Pinch to change text size</span> <input type="checkbox" id="pinch"></label>
+        <label><span>Bookmark and pen button</span> <select id="toolButton"><option value="tab">Tab on the side</option><option value="bubble">Round button</option><option value="none">Hidden</option></select></label>
+        <label><span>Way out of full screen</span> <select id="fullCorner"><option value="top right">Top right</option><option value="top left">Top left</option><option value="bottom right">Bottom right</option><option value="bottom left">Bottom left</option></select></label>
+      </div></details>
+  </section>
+
+<!--@begin aloud -->
+  <!-- [GROUP: LISTENING] -->
+  <section data-group="listening" id="aloudSettings">
+    <div class="rows">
+      <label><span>Reading aloud<small>Tap Listen, or a verse and Read from here</small></span> <input type="checkbox" id="aloud"></label>
+    </div>
+    <div id="aloudChoices">
+      <div class="rows">
+        <button id="voiceOpen" class="row"><span>Voice<small id="voiceNowLine"></small></span> <span id="voiceNow"></span></button>
+        <p class="hint" id="voiceHint" role="status"></p>
+        <label><span>Speed <small id="rateNow"></small></span> <input type="range" id="rate" min="0.5" max="2" step="0.05"></label>
+        <label id="pitchRow"><span>Pitch <small id="pitchNow"></small></span> <input type="range" id="pitch" min="0.5" max="1.5" step="0.05"></label>
+        <label><span>Go on into the next chapter</span> <input type="checkbox" id="readOn"></label>
+        <div class="row"><span>Hear a verse with these choices</span> <button id="tryVoice">Try it</button></div>
+      </div>
+      <button id="phoneVoices">Voice settings of the phone</button>
+    </div>
 <!--@end -->
 <!--@begin finevoices -->
-  <div id="voiceStore" hidden>
-    <strong>More natural voices</strong>
-    <p class="hint">These are downloaded only when you press the button. After that they work without the internet. <span id="voiceEngine"></span></p>
-    <div id="voiceRows"></div>
-    <p class="hint" id="voiceStoreMsg" role="status"></p>
-  </div>
+    <div id="voiceStore" hidden>
+      <h3>More natural voices</h3>
+      <p class="hint">These are downloaded only when you press the button. After that they work without the internet. <span id="voiceEngine"></span></p>
+      <div class="rows" id="voiceRows"></div>
+      <p class="hint" id="voiceStoreMsg" role="status"></p>
+    </div>
 <!--@end -->
-  <div id="tapSettings">
-    <strong>When you tap a verse</strong>
-    <p class="hint">Colors and Note always show. Add what else you want.</p>
-    <label>Open with <select id="tapStyle"><option value="double">Two taps</option><option value="single">One tap</option><option value="off">Off</option></select></label>
-    <label>Press and hold to copy <input type="checkbox" id="holdCopy"></label>
-    <label>Pin above and below <input type="checkbox" data-show="pin"></label>
-    <label>Favorite <input type="checkbox" data-show="fav"></label>  <!--@ favorites -->
-    <label>Bookmark in the tap box <input type="checkbox" data-show="mark"></label>
-    <label>Read aloud from here <input type="checkbox" data-show="listen"></label>  <!--@ aloud -->
-    <label id="audioChoice">Audio file <input type="checkbox" data-show="audio"></label>  <!--@ audiofile -->
-    <label>Compare <input type="checkbox" data-show="compare"></label>  <!--@ compare -->
-    <label>Old words <input type="checkbox" data-show="words"></label>  <!--@ words -->
+  </section>  <!--@ aloud -->
+
+  <!-- [GROUP: LOOK] -->
+  <section data-group="look">
+    <div class="rows">
+      <label><span>Theme</span> <select id="theme"><option value="paper">Paper</option><option value="sepia">Sepia</option><option value="night">Night</option>
+        <option value="candle">Candlelight</option><!--@ fine -->
+        <option value="custom">Custom</option></select></label>
+      <div id="customColors" hidden>
+        <label><span>Around the page</span> <input type="color" data-color="bg"></label>
+        <label><span>Page</span> <input type="color" data-color="page"></label>
+        <label><span>Text</span> <input type="color" data-color="ink"></label>
+        <label><span>Headings and buttons</span> <input type="color" data-color="accent"></label>
+      </div>
+    </div>
+    <h3>Like a fine Bible</h3>
+    <div class="rows">
+      <label><span>Large first letter</span> <input type="checkbox" id="dropCap"></label>
+      <label><span>Running head<small>Book and chapter at the top of the page</small></span> <input type="checkbox" id="runHead"></label>
+      <label><span>Book title pages</span> <input type="checkbox" id="bookTitles"></label>  <!--@ fine -->
+      <label><span>Start with the closed Bible</span> <input type="checkbox" id="showCover"></label>
+      <label><span>Page-turn animation</span> <input type="checkbox" id="animate"></label>
+      <label><span>Sounds<small>Pages and cover</small></span> <input type="checkbox" id="sounds"></label>
+    </div>
+    <details class="more"><summary>More</summary>  <!--@ fine -->
+      <div class="rows">  <!--@ fine -->
+        <label><span>Silk ribbon and gilt edges</span> <input type="checkbox" id="gilt"></label>  <!--@ fine -->
+        <label><span>Paper grain and leather tabs</span> <input type="checkbox" id="grain"></label>  <!--@ fine -->
+        <label><span>Holiday decorations</span> <select id="holiday"><option value="auto">By the calendar</option><option value="christmas">Christmas now</option><option value="easter">Easter now</option><option value="off">Off</option></select></label>  <!--@ holiday -->
+        <label><span>Maps in the back</span> <input type="checkbox" id="mapsOn"></label>  <!--@ maps -->
+      </div></details>  <!--@ fine -->
+  </section>
+
+  <!-- [GROUP: NOTES AND BACKUP] -->
+  <section data-group="notes">
+    <div class="rows">
+      <div class="row"><span>Back up or share<small>Save your notes and marks to a file, or open one</small></span> <button id="backupOpen">Open</button></div>
+      <div class="row"><span>Inside cover<small>Your name, contact and reminders</small></span> <button id="insideSettings">Open</button></div>  <!--@ inside -->
+    </div>
+    <h3>Bookmark tabs on the side</h3>
+    <div class="rows" id="tabSettings">
+      <label><span>Show side tabs</span> <input type="checkbox" id="tabsOn"></label>
+      <label><span>Every bookmark becomes a tab<small>Or choose them one at a time under Study, Bookmarks</small></span> <input type="checkbox" id="allTabs"></label>
+      <label><span>A favorite that is bookmarked becomes a tab</span> <input type="checkbox" id="favTabs"></label>  <!--@ favorites -->
+    </div>
+    <details class="more"><summary>More: how the tabs look</summary>
+      <div class="rows">
+        <label><span>Side</span> <select id="tabSide"><option value="right">Right</option><option value="left">Left</option></select></label>
+        <label><span>Strength<small>Faint to solid</small></span> <input type="range" id="tabStrength" min="15" max="100" step="5"></label>
+        <label><span>Width</span> <input type="range" id="tabWidth" min="10" max="30" step="1"></label>
+      </div></details>
+  </section>
+
+  <!-- [GROUP: ABOUT AND UPDATE] -->
+  <section data-group="about">
+    <h3>Update</h3>
+    <div class="rows" id="updateSettings">
+      <div class="row"><span>This version<small id="versionNow"></small></span></div>
+      <button id="newVersion">Look for a new version</button>
+      <p class="hint">The button opens the download page in your browser. The new version goes over this one, and your notes and highlights stay.</p>
+      <ol class="hint" id="updateSteps"></ol>
+      <p class="hint" id="versionMsg" role="status"></p>
+    </div>
+    <h3>Help</h3>
+    <div class="rows">
+      <div class="row"><span>Tour<small>A quick look at where everything is</small></span> <button id="replayTour">Show me around</button></div>
+      <label><span>Show the tour every time I open</span> <input type="checkbox" id="tourAlways"></label>
+      <div class="row"><span>About and sources<small>Where the texts come from</small></span> <button id="aboutOpen">Open</button></div>
+    </div>
+  </section>
   </div>
-  
-  <div id="tabSettings">
-    <strong>Quick bookmark tabs</strong>
-    <p class="hint">Choose tabs one at a time under Study, Bookmarks. Or use the switches here.</p>
-    <label>Show side tabs <input type="checkbox" id="tabsOn"></label>
-    <label>Make every bookmark a side tab <input type="checkbox" id="allTabs"></label>
-    <label>A favorite that is bookmarked becomes a tab <input type="checkbox" id="favTabs"></label>  <!--@ favorites -->
-    <label>Side <select id="tabSide"><option value="right">Right</option><option value="left">Left</option></select></label>
-    <label>Tab strength (faint to solid) <input type="range" id="tabStrength" min="15" max="100" step="5"></label>
-    <label>Tab width <input type="range" id="tabWidth" min="10" max="30" step="1"></label>
-  </div>
-  <label>Holiday decorations <select id="holiday"><option value="auto">By the calendar</option><option value="christmas">Christmas now</option><option value="easter">Easter now</option><option value="off">Off</option></select></label>  <!--@ holiday -->
-  <div>
-    <strong>Tour</strong>
-    <label>Show the tour every time I open <input type="checkbox" id="tourAlways"></label>
-    <button id="replayTour">Show me around</button>
-  </div>
-  <div id="updateSettings">
-    <strong>Update</strong>
-    <p id="versionNow"></p>
-    <p class="hint">The button opens the download page in your browser. The new version goes over this one, and your notes and highlights stay.</p>
-    <button id="newVersion">Look for a new version</button>
-    <ol class="hint" id="updateSteps"></ol>
-    <p class="hint" id="versionMsg" role="status"></p>
-  </div>
-  <label>Maps in the back <input type="checkbox" id="mapsOn"></label>  <!--@ maps -->
-  <button id="insideSettings">Inside cover notes</button>  <!--@ inside -->
-  <button id="closeBible">Close the Bible</button>
-  <button id="aboutOpen" style="display:block;width:100%;margin-top:1rem">About and sources</button>
 </dialog>
+
+<!--@begin aloud -->
+<!-- ===================== CHOOSE A VOICE (app/voice-picker.js) ===================== -->
+<dialog id="voices">
+  <div class="top"><strong>Choose a voice</strong><button data-close>Done</button></div>
+  <div class="tabs" role="group" aria-label="Which voices to show"><button data-sex="">All</button><button data-sex="woman">Women</button><button data-sex="man">Men</button></div>
+  <div class="rows"><label><span>Offline only<small>Voices that work without the internet</small></span> <input type="checkbox" id="voiceOffline"></label></div>
+  <p class="hint" id="voicesMsg" role="status"></p>
+  <div id="voiceScroll"><div id="voiceChoices"></div>
+  <p class="hint" id="voiceCount" role="status"></p></div>
+</dialog>
+<!--@end -->

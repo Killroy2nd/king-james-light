@@ -75,7 +75,7 @@ class Voice extends UtteranceProgressListener {
         return all == null ? new HashSet<>() : all;
     }
 
-    /** [{ name, lang, localService, default }], like the voices of a browser. localService: works without internet */
+    /** [{ name, lang, localService, quality, default }], like the voices of a browser. quality: 100 to 500. localService: works without internet */
     String list() {
         JSONArray out = new JSONArray();
         android.speech.tts.Voice first = null;
@@ -84,7 +84,7 @@ class Voice extends UtteranceProgressListener {
             if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
             try {
                 out.put(new JSONObject().put("name", v.getName()).put("lang", v.getLocale().toLanguageTag())
-                    .put("localService", !v.isNetworkConnectionRequired()).put("default", first != null && v.getName().equals(first.getName())));
+                    .put("localService", !v.isNetworkConnectionRequired()).put("quality", v.getQuality()).put("default", first != null && v.getName().equals(first.getName())));
             } catch (JSONException e) { /* leave this one out */ }
         }
         return out.toString();

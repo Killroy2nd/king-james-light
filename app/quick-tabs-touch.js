@@ -46,7 +46,7 @@ function wireTabs() {
   $("tabWidth").oninput = e => { settings.tabWidth = Number(e.target.value); applySettings(); };
   $("allTabs").onchange = e => { settings.allTabs = e.target.checked; applySettings(); };
   $("favTabs").onchange = e => { settings.favTabs = e.target.checked; applySettings(); };  //@ favorites
-  $("tabSettingsOpen").onclick = () => { $("display").showModal(); $("tabSettings").scrollIntoView({ block: "start" }); };
+  $("tabSettingsOpen").onclick = () => openGroup("notes", "tabSettings");
   $("offerTab").onclick = () => {
     const id = $("tabOffer").dataset.id;
     $("tabOffer").hidden = true;

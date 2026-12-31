@@ -7,18 +7,17 @@ const knownVoices = () => voiceCache ||= speech ? [...speech.getVoices()].filter
 const mayUse = v => v.localService !== false || !onDesktop();          // the desktop app stays offline  //@ updates
 const mayUse = () => true; //@ !updates
 
-/* Fill the list for the language that is on the page */
+/* Shows the voice for the language that is on the page */
 function loadVoices() {
   showVoiceStore();  //@ finevoices
   voiceCache = null;
-  const list = $("voice"), lang = spokenLanguage(pos.b), names = voiceLabels(knownVoices(), lang);
-  list.textContent = "";
-  names.forEach(v => list.add(new Option(v.label, v.name)));
-  const picked = pickVoice(knownVoices(), lang, settings.voices[lang.slice(0, 2)]);
-  if (!picked) list.prepend(new Option(names.length ? "Choose a voice" : "No voice for this language", ""));
-  list.value = picked?.name ?? "";
+  const all = voiceList(), name = chosenVoice(), picked = knownVoices().find(v => v.name === name), now = all.find(v => v.name === name);
+  $("voiceNow").textContent = now ? keepNumber(now.title) : all.length ? "Choose a voice" : "No voice for this language";
+  $("voiceNowLine").textContent = now ? voiceLine(now) : "";
+  $("voiceOpen").disabled = !all.length;
+  if ($("voices").open) showVoices();
   $("pitchRow").hidden = picked?.pitch === false;        // natural voices have one pitch
-  $("voiceHint").textContent = picked ? "" : names.length ? "The voices for this language need the internet. Choose one if that is all right; the phone then sends it the words to read." : "There is no voice for this language here yet. " + (device?.voiceSettings ? "You can add one in the phone's voice settings." : "Add one in the settings of your computer.");
+  $("voiceHint").textContent = picked ? "" : all.length ? "The voices for this language need the internet. Choose one if that is all right; the phone then sends it the words to read." : "There is no voice for this language here yet. " + (device?.voiceSettings ? "You can add one in the phone's voice settings." : "Add one in the settings of your computer.");
 }
 
 function showVoiceSettings() {
@@ -38,18 +37,20 @@ function showVoiceSettings() {
 function voiceChanged() {
   applySettings();
   loadVoices();
-  if (reading && !reading.paused) { reading.light?.end(true); speakVerse(); } else if (trying) tryVoice();
+  if (reading && !reading.paused) { reading.light?.end(true); speakVerse(); } else if (trying) tryVoice(trying.name);
 }
 
-function stopTrying() { if (trying) { trying = null; speech.cancel(); } $("tryVoice").textContent = "Try it"; }
-function tryVoice() {
+function stopTrying() { if (trying) { trying = null; speech.cancel(); } markTrying(); }
+/* A verse with the chosen voice, or with one of the list (its name) */
+function tryVoice(name = "") {
   if (reading) stopReading();
-  const mine = trying = {}, lang = spokenLanguage(pos.b), words = /^en/.test(lang) ? TRY : spoken(plain(TEXT[pos.b][pos.c].find(x => x) || "")).say;
+  const mine = trying = { name }, lang = voiceLanguage(), words = /^en/.test(lang) ? TRY : spoken(plain(TEXT[pos.b][pos.c].find(x => x) || "")).say;
   speech.cancel();
-  utterance = voiced(words, lang);
+  $("voiceHint").textContent = $("voicesMsg").textContent = "";
+  utterance = voiced(words, lang, name);
   utterance.onend = () => { if (mine === trying) stopTrying(); };
-  utterance.onerror = () => { if (mine === trying) { stopTrying(); $("voiceHint").textContent = "This voice could not start. Try another one."; } };
-  $("tryVoice").textContent = "Stop";
+  utterance.onerror = () => { if (mine === trying) { stopTrying(); $("voiceHint").textContent = $("voicesMsg").textContent = "This voice could not start. Try another one."; } };
+  markTrying();
   speech.speak(utterance);
 }
 
@@ -61,16 +62,16 @@ function wireReading() {
   $("verseBack").onclick = () => stepVerse(-1);
   $("verseOn").onclick = () => stepVerse(1);
   $("backToReading").onclick = backToReading;
-  $("playerSettings").onclick = () => { openSettings(); $("aloudSettings").scrollIntoView({ block: "start" }); };
+  $("playerSettings").onclick = () => openGroup("listening");
   $("aloud").onchange = e => { settings.aloud = e.target.checked; if (!settings.aloud) { stopTrying(); stopReading(); } applySettings(); };
   $("rate").oninput = () => { settings.rate = $("rate").value; showVoiceSettings(); };
   $("pitch").oninput = () => { settings.pitch = $("pitch").value; showVoiceSettings(); };
   $("rate").onchange = $("pitch").onchange = voiceChanged;
-  $("voice").onchange = e => { settings.voices = { ...settings.voices, [spokenLanguage(pos.b).slice(0, 2)]: e.target.value }; voiceChanged(); };
   $("readOn").onchange = e => { settings.readOn = e.target.checked; applySettings(); };
-  $("tryVoice").onclick = () => trying ? stopTrying() : tryVoice();
+  $("tryVoice").onclick = () => trying && !trying.name ? stopTrying() : tryVoice();
   $("phoneVoices").onclick = () => { stopTrying(); device.voiceSettings(); };
   $("display").addEventListener("close", stopTrying);
+  wireVoices();
   wireLetGo();
   loadVoices();
   speech?.addEventListener?.("voiceschanged", loadVoices);

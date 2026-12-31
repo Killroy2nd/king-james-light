@@ -35,9 +35,9 @@ function spokenLanguage(b) {
   return "en-US"; //@ !editions
 }
 
-/* Words with the chosen voice, speed and pitch */
-function voiced(words, language) {
-  const u = newUtterance(words), voice = pickVoice(knownVoices(), language, settings.voices[language.slice(0, 2)]);
+/* Words with the chosen voice (or the wanted one), speed and pitch */
+function voiced(words, language, wanted) {
+  const u = newUtterance(words), voice = pickVoice(knownVoices(), language, wanted || settings.voices[language.slice(0, 2)]);
   u.lang = voice?.lang || language;
   if (voice) u.voice = voice;
   u.rate = Number(settings.rate);

@@ -142,7 +142,6 @@ body.spread .flip .leftHalf>.page{left:0}
 .actionTop strong{flex:1;text-align:left}
 .float .quiet{border:0;background:none;color:var(--dim);min-width:40px}
 #actionButtons button.off{display:none}
-#tapSettings{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6rem 0;margin:.6rem 0}
 #readView{touch-action:pan-y}
 #compareView{touch-action:pan-y} /*@ compare */
 body.doubletap .verse{-webkit-user-select:none;user-select:none}

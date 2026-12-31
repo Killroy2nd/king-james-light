@@ -1,0 +1,101 @@
+/* [STYLE: SETTINGS] */
+/* The same row everywhere: name (and one short line) on the left, control on the right, at least 52 px high.
+   Rows stand in frames (.rows). A phone shows the list or one group; from 760 px both stand side by side. */
+#display{display:none;flex-direction:column;padding:0;overflow:hidden;max-height:90vh;max-height:90dvh}
+#display[open]{display:flex}
+#display .top{position:static;padding:12px 16px;border-bottom:1px solid var(--line)}
+#settingsTitle{flex:1;font-size:18px}
+#settingsBack{border:0;background:none;font-size:28px;line-height:1;min-width:44px;height:44px;padding:0;margin:-4px 0 -4px -12px}
+#settingsList,#settingsPage{overflow:auto;padding:12px 16px 20px;overscroll-behavior:contain}
+#settingsPage{display:none}
+#display:not([data-at=""]) #settingsPage{display:block}
+#display:not([data-at=""]) #settingsList{display:none}
+#settingsPage>section{display:none}
+#display[data-at="reading"] [data-group="reading"],#display[data-at="look"] [data-group="look"],#display[data-at="notes"] [data-group="notes"],#display[data-at="about"] [data-group="about"]{display:block}
+#display[data-at="listening"] [data-group="listening"]{display:block} /*@ aloud */
+[data-open]{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:8px 4px}
+[data-open] span{flex:1;min-width:0}
+[data-open] b{font-weight:600;font-size:16px}
+[data-open] svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[data-open]::after{content:"\203a";font-size:22px;color:var(--dim)}
+#closeBible{width:100%;min-height:44px;margin-top:16px}
+
+/* ---------- Frames and rows ---------- */
+#display small,#voices small{display:block;font-size:13px;font-weight:400;line-height:1.35;color:var(--dim)}
+#display h3,#voices h3{margin:20px 4px 8px;font-size:14px;font-weight:600;color:var(--dim)}
+#settingsPage section>h3:first-child{margin-top:0}
+.rows{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:0 0 12px}
+.rows label,.rows .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:52px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;text-align:left}
+.rows>*+*,#customColors label{border-top:1px solid var(--line)!important}
+.rows>.hint,.rows>ol{border-top:0!important;margin:0 0 12px}
+.rows>.hint:empty{display:none}
+/* With very large letters the control goes under its name */
+.rows label>span:first-child,.rows .row>span:first-child{flex:1 1 5.5em;min-width:0;overflow-wrap:break-word}
+.rows label>:last-child,.rows .row>:last-child{margin-left:auto}
+.rows select{flex:none;padding:8px 6px 8px 10px;max-width:100%;min-height:42px}
+.rows .row>button{flex:none;max-width:60%;min-height:42px}
+.rows input[type=range]{flex:1 0 120px;width:120px;height:32px;margin:0;padding:0;accent-color:var(--accent)}
+.rows input[type=color]{flex:none;height:42px}
+#newVersion{width:100%;min-height:46px;margin-bottom:12px;border-top:1px solid var(--line)!important}
+#updateSteps{padding-left:1.3rem}
+.sizeRow>span:last-child{display:flex;align-items:center;gap:8px;flex:1 1 230px;max-width:300px}
+.sizeRow input[type=range]{flex:1;width:0;min-width:70px}
+#voiceOpen::after{content:"\203a";font-size:22px;color:var(--dim)} /*@ aloud */
+#voiceNow{font-weight:600;text-align:right;max-width:52%} /*@ aloud */
+#phoneVoices{width:100%;min-height:46px} /*@ aloud */
+
+/* ---------- Switches ---------- */
+.rows input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;padding:0;border:1px solid var(--dim);border-radius:14px;background:none;cursor:pointer;transition:background .15s}
+.rows input[type=checkbox]::before{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:transform .15s}
+.rows input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+.rows input[type=checkbox]:checked::before{background:var(--page);transform:translateX(18px)}
+@media (prefers-reduced-motion:reduce){.rows input[type=checkbox],.rows input[type=checkbox]::before{transition:none}}
+
+/* ---------- Rare things ---------- */
+.more>summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 4px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:"\203a";font-size:20px;transition:transform .15s}
+.more[open]>summary::after{transform:rotate(90deg)}
+.more>.hint{margin:0 4px 10px}
+
+/* ---------- The list of voices ---------- */
+/*@begin aloud */
+#voices{flex-direction:column;overflow:hidden;padding:12px 12px 0;max-height:90vh;max-height:90dvh}
+#voices[open]{display:flex}
+#voices .top{position:static;padding:0 4px 10px}
+#voicesMsg{margin:0 4px 8px}
+#voicesMsg:empty{display:none}
+#voiceScroll{overflow:auto;min-height:0;overscroll-behavior:contain;padding-bottom:12px}
+#voices .rows{padding:0 10px}
+#voiceChoices>h3:first-child{margin-top:4px}
+#voices .tabs button{flex:1;min-height:44px}
+.voiceChoice{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 0;min-height:60px}
+.voiceChoice .play{flex:none;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.voiceChoice .play svg{width:20px;height:20px;fill:var(--accent)}
+.voiceChoice .pick{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;text-align:left;border:0;background:none;padding:4px 0 4px 6px}
+.voiceChoice .pick span{flex:1;min-width:0;overflow-wrap:break-word}
+.voiceChoice .pick b{font-size:15px;font-weight:600}
+.voiceChoice.chosen b{color:var(--accent)}
+.tick{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:50%}
+.chosen .tick{border:7px solid var(--accent)}
+.voiceChoice .quiet{flex:none;width:38px;height:44px;padding:0;border:0;background:none;font-size:20px}
+.voiceMore{flex:0 0 100%;padding:0 0 8px 8px}
+.voiceMore input{width:56%;min-width:0;min-height:42px}
+.voiceMore .code{overflow-wrap:anywhere;font-size:12px;margin:8px 0 0}
+/*@end */
+
+/* ---------- Wide screens: list and group side by side ---------- */
+@media (min-width:760px){
+  #display{width:min(94vw,860px);height:min(86vh,700px)}
+  #display[open]{display:grid;grid-template:auto minmax(0,1fr)/270px minmax(0,1fr)}
+  #display .top{grid-column:1/-1}
+  #settingsBack{display:none}
+  #display #settingsList,#display:not([data-at=""]) #settingsList{display:block;border-right:1px solid var(--line)}
+  #display #settingsPage{display:block;padding:16px 20px 24px}
+  #display[data-at=""] [data-group="reading"]{display:block}
+  [data-open]{border-bottom:0;border-radius:10px;padding:8px 10px}
+  [data-open]::after{content:none}
+  [data-open][aria-current="true"]{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+}
+/* Scroll bars in the colors of the page */
+#settingsList,#settingsPage,#voiceScroll{scrollbar-width:thin;scrollbar-color:var(--dim) transparent}

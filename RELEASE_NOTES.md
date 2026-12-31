@@ -1,6 +1,18 @@
 # King James Light 1.3.0
 
-New: "Update" in the settings.
+New: voices with clear names, tidy settings, and "Update".
+
+Voices (Settings, Listening, Voice):
+
+- Each voice has an easy name, such as "American woman 2", and stands under its accent. Below it you see whether it works offline or needs the internet, and how good it is if the phone tells that.
+- Listen to any voice with its play button. Show only women, only men, or only voices that work offline.
+- Behind the three dots: give a voice your own name, or mark it as a man or a woman yourself. Some voices are not known; then the app does not guess.
+
+Settings:
+
+- Five groups: Reading, Listening, Look, Notes and backup, About and update. Rare things are behind "More". Everything from before is still there, and your choices stay.
+
+Update:
 
 - It shows which version you have, and its date.
 - "Look for a new version" opens the download page in your browser. Three short steps say what to do there.

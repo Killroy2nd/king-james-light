@@ -11,13 +11,13 @@ The small, simple King James Bible for your phone. Free. It works without the in
 - **Read** all 66 books: turn pages or scroll, change size, font and colors, full screen
 - **Search** for a word or a place such as John 3:16, even with a small typing mistake
 - **Mark** verses in five colors, underline, write notes, pin notes to the page, place bookmarks
-- **Listen:** the voices of your phone read aloud, from any verse on. The verse is tinted, the word being read is marked, and the page moves along. Choose voice, speed and pitch
+- **Listen:** the voices of your phone read aloud, from any verse on. The verse is tinted, the word being read is marked, and the page moves along. Choose a voice by accent, man or woman, and set speed and pitch
 - **Share** a verse, or save a verse, chapter, book or the whole Bible as a PDF to print
 - **Backup** of your notes in one file that you keep yourself
 
 ## Install
 
-Take `king-james-light-….apk` from the Releases page and open it on a phone with Android 8 or newer. Android asks once whether your browser or file app may install apps. A newer version goes over the old one, your notes stay.
+Take `king-james-light-….apk` from the Releases page and open it on a phone with Android 8 or newer. Android asks once whether your browser or file app may install apps. A newer version goes over the old one, your notes stay. Settings, "About and update" shows your version and opens the download page.
 
 ## Your notes
 

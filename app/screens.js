@@ -30,6 +30,7 @@ function showView(name) {
 
 function openSettings() {
   loadVoices();  //@ aloud
+  showGroup("");
   $("display").showModal();
 }
 

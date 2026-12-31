@@ -44,7 +44,7 @@ Also takes short names (Gen 1), one chapter books and small spelling mistakes. G
 Lists for the search. Add a word here and the search knows it.
 
 - Gives: `RELATED`, `OLD_SAME`, `AS_PRINTED`
-- Uses: nothing else
+- Uses: voice-list
 
 ### WHAT A SEARCH IS LOOKING FOR
 `core/search-plan.js`, 67 lines
@@ -134,13 +134,21 @@ Many voices tell which word they say. Some do not. Then the time is worked out f
 - Gives: `PAUSE`, `wordPlan`, `wordDue`, `learnPace`
 - Uses: spoken-words, read-aloud
 
-### CHOOSING A VOICE
-`core/voice-list.js`, 35 lines
+### WHO THE VOICES ARE
+`core/voice-facts.js`, 64 lines
 
-Gets the voices of a phone or computer as [{ name, lang, localService, default }] and puts them in a good order with names that people understand. localService means: it works without the internet.
+Phones and computers do not say whether a voice is a man or a woman. These lists do, for the voices that are known. Source: the voice lists of the Readium Foundation, github.com/readium/speech, folder "json", commit 195b2e25 (BSD 3-Clause, see LICENSES.md), looked up on December 31, 2026. Samsung: the names under which its two English voice packs were published, "US English Female" (lang_en_us_f00) and "US English Male" (lang_en_us_m00). A voice that is not in a list is "not told". Nothing is guessed from the sound of a name.   [EDIT HERE: GOOGLE VOICES]  [EDIT HERE: COMPUTER VOICES]  [EDIT HERE: ACCENTS]
 
-- Gives: `code`, `short`, `voicesFor`, `pickVoice`, `voiceLabels`
+- Gives: `GOOGLE`, `MICROSOFT`, `APPLE`, `DOWNLOADS`, `ACCENTS`, `inList`, `sexOf`, `accentOf`
 - Uses: nothing else
+
+### CHOOSING A VOICE
+`core/voice-list.js`, 52 lines
+
+Gets the voices of a phone or computer as [{ name, lang, localService, default }] and puts them in a good order with names that people understand. localService means: it works without the internet. label: a name that is already good. quality: 100 to 500, from phones.
+
+- Gives: `code`, `short`, `voicesFor`, `pickVoice`, `goodness`, `describeVoices`, `voiceLine`
+- Uses: letter-marks, voice-facts
 
 ## app: the screens
 
@@ -171,12 +179,12 @@ $ finds an element by its id, el makes one, addWords writes a verse with italics
 - Uses: markup
 
 ### WHAT THE PHONE OR COMPUTER DOES FOR US
-`app/device.js`, 91 lines
+`app/device.js`, 98 lines
 
 Inside the phone app the browser part cannot save files or share by itself. There the app shell gives us window.KingJamesDevice with a few small jobs (see the android/ folder). In a normal browser "device" is null and the browser does it all.
 
 - Gives: `device`, `asked`, `askNumber`, `askDevice`, `giveFile`, `canShareText`, `shareText`, `toClipboard`, `deviceSpeech`, `newUtterance`
-- Uses: share-verse, settings, tap, pen, bookmark, quick-tabs, full-screen, read-aloud, voice-settings, screens, cover, start
+- Uses: markup, share-verse, settings, settings-groups, tap, pen, bookmark, quick-tabs, full-screen, read-aloud, voice-settings, screens, cover, start
 
 ### WHERE YOU ARE, AND YOUR SETTINGS
 `app/settings.js`, 91 lines
@@ -185,6 +193,14 @@ Kept in the browser's own memory on this device.
 
 - Gives: `pos`, `selected`, `draft`, `settings`, `view`, `tab`, `FONTS`, `remember`, `LITE`, `storeName`, `recall`, `tapShows`, `applySettings`
 - Uses: device, page-layout, bookmark, quick-tabs, fine-look, voice-settings, screens, cover
+
+### THE SETTINGS IN GROUPS
+`app/settings-groups.js`, 37 lines
+
+Settings opens with a short list: Reading, Listening, Look, Notes and backup, About and update. On a phone a tap opens one group and "Settings" leads back. On a wide screen list and group stand side by side. Which group is open stands in #display as data-at; page/style/7-settings.css does the rest.
+
+- Gives: `settingsGroup`, `showGroup`, `openGroup`, `settingsBack`, `wireGroups`
+- Uses: read-aloud, screens, start
 
 ### SAVING HIGHLIGHTS, NOTES AND PINS
 `app/marks.js`, 21 lines
@@ -328,7 +344,7 @@ Bookmarks you can reach from the page edge. A bookmark is a side tab if you said
 Tap, hold or slide along the side tabs.
 
 - Gives: `wireTabs`
-- Uses: settings, marks, pen, bookmark, quick-tabs, start
+- Uses: settings, settings-groups, marks, pen, bookmark, quick-tabs
 
 ### THE TOUR
 `app/tour.js`, 80 lines
@@ -371,36 +387,44 @@ By email, text message or the share menu of the phone.
 - Uses: share-verse, bible, device, settings, chapter, page-layout, scrolling, pdf-screen
 
 ### READING ALOUD
-`app/read-aloud.js`, 134 lines
+`app/read-aloud.js`, 143 lines
 
 One verse is spoken at a time. When it ends, the next one starts, and at the end of a chapter the page turns and keeps going (unless Settings say to stop there). It uses the voices of your phone or computer. reading-light.js shows the word.
 
-- Gives: `speech`, `isReading`, `reading`, `turnNumber`, `utterance`, `pace`, `playerMessage`, `startReading`, `spokenLanguage`, `voiced`, `speakVerse`, `nextVerse`, `stepVerse`, `readFrom`, `pauseLabel`, `pauseReading`, `stopReading`
+- Gives: `speech`, `isReading`, `reading`, `turnNumber`, `utterance`, `pace`, `playerMessage`, `startReading`, `spokenLanguage`, `voiced`, `speakVerse`, `makeNextReady`, `nextVerse`, `stepVerse`, `readFrom`, `pauseLabel`, `pauseReading`, `stopReading`
 - Uses: markup, spoken-words, voice-list, bible, device, settings, chapter, tap, reading-light, voice-settings, screens, start
 
 ### SHOWING WHAT IS BEING READ
-`app/reading-light.js`, 114 lines
+`app/reading-light.js`, 131 lines
 
-The paragraph gets a soft color, the word a clear one, and the page moves along. The word is painted by the browser over the page (CSS.highlights). Nothing in the text is changed for it, so your own marks and notes stay as they are.
+The paragraph gets a soft color, the word a clear one, and the page moves along. The word is painted by the browser over the page (CSS.highlights). Older phones and the Linux window do not paint that: there a see-through box lies over the word. Nothing in the text is changed for it, so your own marks and notes stay as they are.
 
-- Gives: `following`, `movingUntil`, `readingBlock`, `clearLight`, `showVerse`, `pieceOf`, `showWord`, `keepInView`, `letGo`, `followAgain`, `backToReading`, `lightAgain`, `wireLetGo`, `wordLight`
-- Uses: spoken-words, word-times, settings, tap, page-layout, page-turn, scrolling, read-aloud, screens, start
+- Gives: `following`, `movingUntil`, `PAINTS`, `litWord`, `readingBlock`, `clearLight`, `showVerse`, `pieceOf`, `showWord`, `boxWord`, `keepInView`, `letGo`, `followAgain`, `backToReading`, `lightAgain`, `wireLetGo`, `wordLight`
+- Uses: spoken-words, word-times, device, settings, tap, page-layout, page-turn, scrolling, read-aloud, screens, start
+
+### THE LIST OF VOICES
+`app/voice-picker.js`, 104 lines
+
+Settings, Listening, Voice: every voice with an easy name, its accent, man or woman, and whether it needs the internet. Listen to one, choose one, or give it a name of your own. The names come from core/voice-list.js.
+
+- Gives: `voiceSex`, `keepNumber`, `voiceLanguage`, `voiceList`, `chosenVoice`, `openVoices`, `chooseVoice`, `changeVoice`, `showVoices`, `voiceRow`, `voiceMore`, `markTrying`, `wireVoices`
+- Uses: voice-list, settings, tap, read-aloud, voice-settings
 
 ### SETTINGS FOR READING ALOUD
-`app/voice-settings.js`, 77 lines
+`app/voice-settings.js`, 82 lines
 
 On or off, voice, speed, pitch, a try, and the way to the phone's own voice settings.
 
 - Gives: `TRY`, `voiceCache`, `knownVoices`, `mayUse`, `mayUse`, `loadVoices`, `showVoiceSettings`, `voiceChanged`, `stopTrying`, `tryVoice`, `wireReading`, `firstOnScreen`
-- Uses: markup, spoken-words, voice-list, device, settings, page-layout, read-aloud, reading-light, screens, start
+- Uses: markup, spoken-words, voice-list, device, settings, settings-groups, page-layout, read-aloud, reading-light, voice-picker, start
 
 ### SCREENS, AND CHOOSING A BOOK AND CHAPTER
-`app/screens.js`, 67 lines
+`app/screens.js`, 68 lines
 
 Switches between the screens at the bottom.
 
 - Gives: `SCREENS`, `isReading`, `closeAudio`, `showView`, `openSettings`, `pickBook`, `pickChapter`, `choose`
-- Uses: bible, settings, page-layout, page-turn, study, scrolling, bookmark, send, read-aloud, reading-light, voice-settings
+- Uses: bible, settings, settings-groups, page-layout, page-turn, study, scrolling, bookmark, send, read-aloud, reading-light, voice-settings
 
 ### THE CLOSED BIBLE
 `app/cover.js`, 105 lines
@@ -408,7 +432,7 @@ Switches between the screens at the bottom.
 A box built from flat pieces placed in 3D by the style sheet.
 
 - Gives: `START_ANGLE`, `angle`, `turnBook`, `grains`, `grain`, `dressCover`, `behindCover`, `showCover`, `closeBook`
-- Uses: settings, tap, page-layout, sounds-on, read-aloud, screens
+- Uses: settings, tap, page-layout, sounds-on, read-aloud, screens, version-row
 
 ### OPENING THE CLOSED BIBLE
 `app/cover-open.js`, 95 lines
@@ -434,13 +458,21 @@ The buttons for PDFs. The file itself is made in core/pdf-*.js.
 - Gives: `pdfSource`, `sendFile`, `canShareFiles`, `sharePdf`, `keepPdf`, `showSendAs`, `savePdf`
 - Uses: marks-check, pdf-bible, bible, text-loading, device, settings, marks, chapter, send, save-file
 
+### VERSION AND UPDATE
+`app/version-row.js`, 32 lines
+
+Settings, "Update": which version this is, and the way to a newer one. The app itself never goes online for this. The button opens the page with the files in the browser of the phone or computer, and the person takes the new file there.
+
+- Gives: `VERSION`, `UPDATE_STEPS`, `openReleases`, `wireVersionRow`
+- Uses: device, settings
+
 ### CONNECTING THE BUTTONS
-`app/buttons.js`, 126 lines
+`app/buttons.js`, 128 lines
 
 Every button, switch and key of the screens.
 
 - Gives: `wireUp`
-- Uses: marks-check, bible, settings, chapter, notes, tap, page-turn, search-screen, study, backup, scrolling, pen, reader-buttons, quick-tabs-touch, tour, full-screen, fine-look, hold-copy, send, read-aloud, voice-settings, screens, cover, pdf-screen, start
+- Uses: marks-check, bible, settings, settings-groups, chapter, notes, tap, page-turn, search-screen, study, backup, scrolling, pen, reader-buttons, quick-tabs-touch, tour, full-screen, fine-look, hold-copy, send, read-aloud, voice-settings, screens, cover, pdf-screen, version-row, start
 
 ### START THE APP
 `app/start.js`, 39 lines

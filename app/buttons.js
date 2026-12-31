@@ -24,6 +24,7 @@ function wireUp() {
   $("pickerShut").onclick = () => { $("picker").close(); showView("read"); goTo(0, 0); closeBook(false); };
   $("openDisplay").onclick = openSettings;
   $("aboutOpen").onclick = () => $("about").showModal();
+  wireGroups();
   wireVersionRow();
   wireUpdates();  //@ updates
   document.querySelectorAll("[data-close]").forEach(btn => btn.onclick = () => btn.closest("dialog").close());
@@ -65,7 +66,7 @@ function wireUp() {
   $("favorite").onclick = () => toggle("fav");  //@ favorites
   $("bookmark").onclick = () => toggle("mark");
   $("closeActions").onclick = deselect;
-  $("tapSetup").onclick = () => { deselect(); $("display").showModal(); $("tapSettings").scrollIntoView({ block: "start" }); };
+  $("tapSetup").onclick = () => { deselect(); openGroup("reading", "tapSettings"); };
   $("tapStyle").onchange = e => { settings.tapOpen = e.target.value; deselect(); applySettings(); };
   document.querySelectorAll("[data-show]").forEach(box => box.onchange = () => {
     settings.tap = { ...settings.tap, [box.dataset.show]: box.checked };
