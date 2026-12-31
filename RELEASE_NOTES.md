@@ -1,3 +1,7 @@
+# King James Light 1.2.0
+
+- The word being read is now also marked on older phones.
+
 # King James Light 1.1.0
 
 New: reading aloud is now in the small edition too.

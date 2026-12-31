@@ -17,7 +17,7 @@ function lookInside() {
   ok(sum.verses === 31102 && JSON.stringify(known).includes(sum.sha256), "31,102 verses in the package, every letter unchanged", sum);
   ok(!names.some(f => /lang-ko|voice\.b64/.test(f)) || edition.separateParts.length, "the Korean text and the GPL voice are not in it");
   const java = fs.readdirSync(path.join(ROOT, "android/java")).map(f => pick(fs.readFileSync(path.join(ROOT, "android/java", f), "utf8"), edition.features)).join("\n"), app2 = fs.readFileSync(path.join(app, "app.js"), "utf8");
-  const theirs = [...java.matchAll(/@JavascriptInterface public \w+ (\w+)\(/g)].map(m => m[1]), used = [...new Set([...app2.matchAll(/\bdevice(?:\?\.|\.)(\w+)/g)].map(m => m[1]))].filter(n => !["lookForUpdate", "openDownloads"].includes(n));   // these two are only for the computer
+  const theirs = [...java.matchAll(/@JavascriptInterface public \w+ (\w+)\(/g)].map(m => m[1]), used = [...new Set([...app2.matchAll(/\bdevice(?:\?\.|\.)(\w+)/g)].map(m => m[1]))].filter(n => !["lookForUpdate", "openDownloads", "prepare", "voiceStore", "getVoice", "stopVoice", "removeVoice"].includes(n));   // these are only for the computer
   if (has("aloud")) { const lists = execFileSync(path.join(...[sdk(), "build-tools/36.1.0/aapt2"]), ["dump", "xmltree", "--file", "AndroidManifest.xml", apk]).toString(); ok(/TTS_SERVICE/.test(lists) && !/uses-permission/.test(lists), "the app may look for the phone's voices, and still asks for no permission"); }
   ok(used.every(n => theirs.includes(n)) && theirs.every(n => used.includes(n)), "each job the page asks for is there in Java, and none is left over", { theirs, used });
 }

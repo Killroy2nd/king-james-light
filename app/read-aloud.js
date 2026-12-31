@@ -65,15 +65,24 @@ function speakVerse() {
   utterance.onstart = () => { started = true; playerMessage(""); if (mine === turnNumber) light.start(); };
   utterance.onword = light.word;
   utterance.onboundary = e => { if (!e.name || e.name === "word") light.word(e.charIndex, e.charIndex + (e.charLength || 1)); };
-  utterance.onlength = light.length;
   utterance.onend = () => { light.end(); if (mine === turnNumber && reading && !reading.paused) nextVerse(); };
   utterance.onerror = () => { light.end(true); if (mine === turnNumber) playerMessage("The voice could not start. Try another voice in the settings."); };
   reading.light = light;
   speech.speak(utterance);
+  makeNextReady(b, c, v);  //@ finevoices
   setTimeout(() => {
     if (mine === turnNumber && !started && reading && !reading.paused) playerMessage("No sound yet. Check the volume, or choose another voice in the settings.");
   }, 4000);
 }
+
+//@begin finevoices
+/* A natural voice needs a moment to think: it gets the next verse while it reads this one */
+function makeNextReady(b, c, v) {
+  if (!device?.prepare || !TEXT[b][c][v + 1]) return;
+  const u = voiced(spoken(plain(TEXT[b][c][v + 1])).say, spokenLanguage(b));
+  device.prepare(u.text, u.lang, u.rate, u.pitch, u.voice?.name || "");
+}
+//@end
 
 function nextVerse() {
   let { b, c, v } = reading;

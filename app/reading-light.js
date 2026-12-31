@@ -1,16 +1,22 @@
 // [PART: SHOWING WHAT IS BEING READ]
 // The paragraph gets a soft color, the word a clear one, and the page moves along.
-// The word is painted by the browser over the page (CSS.highlights). Nothing in the
-// text is changed for it, so your own marks and notes stay as they are.
+// The word is painted by the browser over the page (CSS.highlights). Older phones and the
+// Linux window do not paint that: there a see-through box lies over the word. Nothing in
+// the text is changed for it, so your own marks and notes stay as they are.
 
 let following = true;                            // false after you scrolled away by hand
 let movingUntil = 0;                             // the page is still gliding: do not push again
+
+const PAINTS = !!(window.Highlight && window.CSS?.highlights) && !device?.voiceStore;
+let litWord = "";                                // the word that is shown now
 
 const readingBlock = (b, c) => $("page").querySelector(`.chapter[data-b="${b}"][data-c="${c}"]`);
 
 function clearLight() {
   document.querySelectorAll(".verse.speaking").forEach(e => e.classList.remove("speaking"));
-  window.CSS?.highlights?.delete("spoken");
+  if (PAINTS) CSS.highlights.delete("spoken");
+  document.querySelectorAll(".wordBox").forEach(e => e.remove());
+  litWord = "";
 }
 
 /* The paragraph. Goes to its chapter first, unless you are looking at another place */
@@ -38,8 +44,20 @@ function pieceOf(words, from, to) {
 function showWord(b, c, v, spot) {
   const words = spot && readingBlock(b, c)?.querySelector(`.words[data-v="${v}"]`), piece = words && pieceOf(words, ...spot);
   if (!piece) return;
-  if (window.Highlight && CSS.highlights) CSS.highlights.set("spoken", new Highlight(piece));
+  litWord = piece.toString();
+  if (PAINTS) CSS.highlights.set("spoken", new Highlight(piece)); else boxWord(piece);
   keepInView(piece);
+}
+
+/* The box over the word: one for each line it stands on. It moves with the page */
+function boxWord(piece) {
+  const flow = $("page").firstElementChild, zero = flow.getBoundingClientRect();
+  document.querySelectorAll(".wordBox").forEach(e => e.remove());
+  for (const r of piece.getClientRects()) {
+    const box = el("div", "wordBox");
+    Object.assign(box.style, { left: r.left - zero.left - 2 + "px", top: r.top - zero.top + "px", width: r.width + 4 + "px", height: r.height + "px" });
+    flow.append(box);
+  }
 }
 
 /* Moves the page only when the word is about to leave the screen */
@@ -96,8 +114,8 @@ function wireLetGo() {
 /* Tells show(from, to) which word is due. A voice that names its words is believed;
    for the others the time is worked out, and set right at the start of every verse. */
 function wordLight(say, show) {
-  const plan = wordPlan(say), speed = Number(settings.rate);
-  let timer = 0, began = 0, told = false, letters = pace * speed, last = null;
+  const plan = wordPlan(say), speed = Number(settings.rate), letters = pace * speed;
+  let timer = 0, began = 0, told = false, last = null;
   const tick = () => {
     const w = wordDue(plan, (performance.now() - began) / 1000 * letters);
     if (w && w !== last) { last = w; show(w.from, w.to); }
@@ -105,7 +123,6 @@ function wordLight(say, show) {
   return {
     start() { began = performance.now(); if (!told) { tick(); timer = setInterval(tick, 40); } },
     word(from, to) { told = true; clearInterval(timer); if (to > from) show(from, to); },
-    length(seconds) { if (seconds > 0) letters = plan.total / seconds; },
     end(stopped) {
       clearInterval(timer);
       if (began && !stopped && !told) pace = learnPace(pace, plan.total, (performance.now() - began) / 1000 * speed);

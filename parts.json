@@ -30,6 +30,7 @@
   "bible",
   "text-loading",
   "page-helpers",
+  "voice-sound",
   "device",
   "settings",
   "marks",
@@ -65,6 +66,7 @@
   "read-aloud",
   "reading-light",
   "voice-settings",
+  "voice-store",
   "audio-file",
   "screens",
   "cover",
@@ -100,6 +102,8 @@
   "word-times": "aloud",
   "voice-list": "aloud",
   "reading-light": "aloud",
-  "voice-settings": "aloud"
+  "voice-settings": "aloud",
+  "voice-sound": "finevoices",
+  "voice-store": "finevoices"
  }
 }

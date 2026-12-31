@@ -50,13 +50,19 @@ function deviceSpeech() {
   window.KingJamesVoices = () => loadVoices();           // the phone's voices are ready a moment later, or have changed
   return {
     getVoices: () => JSON.parse(device.voices()),
-    cancel() { delete asked[now]; device.stopSpeaking(); },
+    cancel() {
+      delete asked[now];
+      soundPlayer.stop();  //@ finevoices
+      device.stopSpeaking();
+    },
     speak(u) {
       const number = now = ++askNumber;
+      soundPlayer.begin(u);  //@ finevoices
       asked[number] = (kind, words) => {
+        if (kind === "sound") return soundPlayer.add(JSON.parse(words));  //@ finevoices
+        if (kind === "pieces-done") { delete asked[number]; return soundPlayer.finish(); }  //@ finevoices
         if (kind === "start") return u.onstart?.();
         if (kind === "word") return u.onword?.(...words.split("-").map(Number));       // "12-17": these letters are spoken now
-        if (kind === "length") return u.onlength?.(Number(words));                      // the verse takes this many seconds
         delete asked[number];
         if (kind === "end") u.onend?.(); else u.onerror?.();
       };

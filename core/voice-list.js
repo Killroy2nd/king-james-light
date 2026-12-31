@@ -1,7 +1,7 @@
 // [PART: CHOOSING A VOICE]
 // Gets the voices of a phone or computer as [{ name, lang, localService, default }] and
 // puts them in a good order with names that people understand. localService means:
-// it works without the internet.
+// it works without the internet. label: a name that is already good.
 
 const code = v => v.lang.replace("_", "-").toLowerCase();
 const short = lang => lang.slice(0, 2).toLowerCase();
@@ -24,6 +24,7 @@ export function voiceLabels(voices, lang) {
   const count = {};
   return voicesFor(voices, lang).map(v => {
     const land = code(v).split("-").find((x, i) => i && /^[a-z]{2}$/.test(x));
+    if (v.label) return { name: v.name, label: v.label };
     let nice = v.name;
     if (/^[a-z]{2,3}[-_][a-z]{2}\b.*(x-|language|local|network)/i.test(v.name)) {
       let country = land ? land.toUpperCase() : "Voice";

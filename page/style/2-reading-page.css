@@ -13,6 +13,8 @@
 body.redletters .jesus{color:var(--red)}  /*@ red */
 .verse.sel{outline:2px dashed var(--accent)}
 /*@begin aloud */
+.flow{position:relative}
+.wordBox{position:absolute;pointer-events:none;border-radius:4px;background:color-mix(in srgb,var(--accent) 34%,transparent);border-bottom:3px solid var(--accent)}
 .verse.speaking{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .verse.speaking:not([class*="hl-"]){background:color-mix(in srgb,var(--accent) 16%,transparent)}
 ::highlight(spoken){background-color:var(--accent);color:var(--page)}

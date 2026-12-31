@@ -9,6 +9,7 @@ const mayUse = () => true; //@ !updates
 
 /* Fill the list for the language that is on the page */
 function loadVoices() {
+  showVoiceStore();  //@ finevoices
   voiceCache = null;
   const list = $("voice"), lang = spokenLanguage(pos.b), names = voiceLabels(knownVoices(), lang);
   list.textContent = "";
@@ -16,6 +17,7 @@ function loadVoices() {
   const picked = pickVoice(knownVoices(), lang, settings.voices[lang.slice(0, 2)]);
   if (!picked) list.prepend(new Option(names.length ? "Choose a voice" : "No voice for this language", ""));
   list.value = picked?.name ?? "";
+  $("pitchRow").hidden = picked?.pitch === false;        // natural voices have one pitch
   $("voiceHint").textContent = picked ? "" : names.length ? "The voices for this language need the internet. Choose one if that is all right; the phone then sends it the words to read." : "There is no voice for this language here yet. " + (device?.voiceSettings ? "You can add one in the phone's voice settings." : "Add one in the settings of your computer.");
 }
 
@@ -29,11 +31,13 @@ function showVoiceSettings() {
   $("pitchNow").textContent = Number(settings.pitch).toFixed(2).replace(/0$/, "") + "\u00d7";
   $("readOn").checked = settings.readOn;
   $("phoneVoices").hidden = !device?.voiceSettings;
+  showVoiceStore();  //@ finevoices
 }
 
 /* The change is heard at once, from the word that is being read */
 function voiceChanged() {
   applySettings();
+  loadVoices();
   if (reading && !reading.paused) { reading.light?.end(true); speakVerse(); } else if (trying) tryVoice();
 }
 
