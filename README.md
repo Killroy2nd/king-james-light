@@ -1,0 +1,34 @@
+# King James Bible, Light Edition
+
+The small, simple King James Bible for your phone. Free. It works without the internet. No account, no ads, no tracking.
+
+| | | | |
+| --- | --- | --- | --- |
+| ![The closed Bible](screenshots/1-cover.png) | ![Psalm 23](screenshots/2-reading.png) | ![Marks and a note](screenshots/3-marks.png) | ![Search](screenshots/4-search.png) |
+
+## What it can do
+
+- **Read** all 66 books: turn pages or scroll, change size, font and colors, full screen
+- **Search** for a word or a place such as John 3:16, even with a small typing mistake
+- **Mark** verses in five colors, underline, write notes, pin notes to the page, place bookmarks
+- **Share** a verse, or save a verse, chapter, book or the whole Bible as a PDF to print
+- **Backup** of your notes in one file that you keep yourself
+
+## Install
+
+Take `king-james-light-….apk` from the Releases page and open it on a phone with Android 8 or newer. Android asks once whether your browser or file app may install apps. A newer version goes over the old one, your notes stay.
+
+## Your notes
+
+They stay on your phone. Nobody else can see them, and the app is not even allowed to use the internet. So please save a backup now and then: Study, "Back up or share".
+
+## The text
+
+All 31,102 verses are checked against a fixed checksum (`node tools/text_check.js`). Where the text comes from is in [LICENSES.md](LICENSES.md).
+
+## For people who want to change something
+
+- `docs/PARTS.md` lists all parts. Every file has a title for Ctrl+F and says in plain words what it does.
+- Build: `node tools/build.js`, then `node tools/android.js` for the phone. Node.js 20 or newer, no other packages.
+- Tests: `node tests/test_core.js`, `node tests/test_phone.js`
+- The build stops when a text promises something the app cannot do.

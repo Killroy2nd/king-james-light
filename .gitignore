@@ -1,3 +1,7 @@
 # made by tools/build.js and the packing tools; can be made again at any time
 built/
 packages/
+
+# where the Android tools lie on this PC
+tools/where.json
+__pycache__/

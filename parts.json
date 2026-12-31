@@ -67,6 +67,7 @@
   "thump",
   "save-file",
   "pdf-screen",
+  "updates",
   "buttons",
   "start"
  ],
@@ -88,6 +89,7 @@
   "audio-file": "aloud",
   "thump": "thump",
   "passages": "church",
-  "day-verse": "church"
+  "day-verse": "church",
+  "updates": "updates"
  }
 }

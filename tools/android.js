@@ -1,14 +1,15 @@
 // [TOOL: MAKE THE PHONE APP]
 //   node tools/build.js && node tools/android.js
 // makes  packages/<name>-<version>.apk, signed. Needs only a Java compiler and Google's build tools,
-// no Gradle and no internet. Where they are: ANDROID_SDK and JAVA_HOME, or the folders below.
+// no Gradle and no internet. Where they are: ANDROID_SDK and JAVA_HOME, or a file tools/where.json that stays on your PC.
 // The signing key lies OUTSIDE this folder (see KEYS) and is never printed.
 //   [SECTION: ICON]  [SECTION: SIGNING KEY]  [SECTION: BUILD]
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), crypto = require("crypto"), { execFileSync } = require("child_process");
 const { readEditionFile } = require("./build.js"), { pick } = require("./features.js");
 const ROOT = path.join(__dirname, ".."), HOME = os.homedir();
-const SDK = process.env.ANDROID_SDK || path.join(HOME, "sbo-tools/android/sdk"), JAVA = process.env.JAVA_HOME || path.join(HOME, "sbo-tools/android/jdk");
+const own = path.join(__dirname, "where.json"), where = fs.existsSync(own) ? JSON.parse(fs.readFileSync(own, "utf8")) : {};       // { "sdk": "...", "java": "..." } on your PC only
+const SDK = process.env.ANDROID_SDK || where.sdk || path.join(HOME, "Android/Sdk"), JAVA = where.java || process.env.JAVA_HOME || "/usr/lib/jvm/java-17";
 const TOOLS = path.join(SDK, "build-tools/36.1.0"), PLATFORM = path.join(SDK, "platforms/android-36/android.jar");
 const KEYS = process.env.KING_JAMES_KEYS || path.join(HOME, ".local/share/king-james-keys");
 const edition = readEditionFile(), WORK = path.join(ROOT, "built/android"), at = (...p) => path.join(WORK, ...p);

@@ -387,7 +387,7 @@ The buttons for PDFs. The file itself is made in core/pdf-*.js.
 - Uses: marks-check, pdf-bible, bible, text-loading, device, settings, marks, chapter, send, save-file
 
 ### CONNECTING THE BUTTONS
-`app/buttons.js`, 136 lines
+`app/buttons.js`, 137 lines
 
 Every button, switch and key of the screens.
 
