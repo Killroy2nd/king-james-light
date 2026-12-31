@@ -1,7 +1,8 @@
 {
   "id": "light",
   "lite": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
+  "date": "2026-12-31",
   "title": "King James Bible - Light Edition",
   "description": "The King James Bible, all 66 books, in a small and simple app: read, search, highlight, underline, write and pin notes, place bookmarks, listen, share a verse and save printable PDFs. Works without the internet.",
   "languages": [],

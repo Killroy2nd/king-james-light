@@ -27,7 +27,7 @@ function joinProgram(edition) {
   const core = parts.core.filter(wanted).map(n => part(`core/${n}.js`).replace(/^import .*\n/gm, "").replace(/^export /gm, ""));
   const app = parts.app.filter(wanted).map(n => part(`app/${n}.js`));
   const maps = edition.features.includes("maps");
-  const fill = { __LANGUAGES__: edition.languages, __VOICE_FILE__: edition.voiceFile, __VERSION__: edition.version,
+  const fill = { __LANGUAGES__: edition.languages, __VOICE_FILE__: edition.voiceFile, __VERSION__: edition.version, __DATE__: edition.date,
     __GEO__: maps ? readJson("maps/coastlines.json") : 0, __MAPS__: maps ? readJson("maps/maps.json") : 0 };
   let program = '"use strict";\n\n' + [...core, ...app].join("\n");
   for (const [word, value] of Object.entries(fill)) program = program.replaceAll(word, () => JSON.stringify(value));

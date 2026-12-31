@@ -112,6 +112,15 @@ public class Device {
         app.runOnUiThread(() -> app.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Bible verse", text)));
     }
 
+    /** The page with the newest files, in the phone's browser. This app itself cannot go online */
+    @JavascriptInterface public void openDownloads(int number) {
+        Intent page = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Killroy2nd/king-james-__ID__/releases/latest")).addCategory(Intent.CATEGORY_BROWSABLE);
+        app.runOnUiThread(() -> {
+            try { app.startActivity(page); answer(number, "done", ""); }
+            catch (ActivityNotFoundException | SecurityException e) { answer(number, "failed", ""); }
+        });
+    }
+
     // [SECTION: SCREEN]
     @JavascriptInterface public void fullScreen(boolean on) { app.runOnUiThread(() -> app.fullScreen(on)); }
     @JavascriptInterface public boolean isDark() { return app.isDark(); }

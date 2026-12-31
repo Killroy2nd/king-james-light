@@ -1,3 +1,11 @@
+# King James Light 1.3.0
+
+New: "Update" in the settings.
+
+- It shows which version you have, and its date.
+- "Look for a new version" opens the download page in your browser. Three short steps say what to do there.
+- The app itself still has no internet permission. Your notes and highlights stay when you install a new version over the old one.
+
 # King James Light 1.2.0
 
 - The word being read is now also marked on older phones.

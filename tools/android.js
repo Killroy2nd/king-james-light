@@ -62,7 +62,7 @@ function build() {
   fs.cpSync(app, at("assets/app"), { recursive: true });
   fs.cpSync(path.join(ROOT, "android/res"), at("res"), { recursive: true });
   icon();
-  const fill = words => pick(words, edition.features).replaceAll("__PACKAGE__", APP.package).replaceAll("__VERSION__", edition.version).replaceAll("__CODE__", edition.version.split(".").reduce((n, x) => n * 100 + Number(x), 0));
+  const fill = words => pick(words, edition.features).replaceAll("__PACKAGE__", APP.package).replaceAll("__ID__", edition.id).replaceAll("__VERSION__", edition.version).replaceAll("__CODE__", edition.version.split(".").reduce((n, x) => n * 100 + Number(x), 0));
   write(at("AndroidManifest.xml"), fill(fs.readFileSync(path.join(ROOT, "android/AndroidManifest.xml"), "utf8")));
   for (const f of fs.readdirSync(path.join(ROOT, "android/java"))) if (f !== "Voice.java" || edition.features.includes("aloud")) write(at("java", f), fill(fs.readFileSync(path.join(ROOT, "android/java", f), "utf8")));
   run(path.join(TOOLS, "aapt2"), ["compile", "--dir", at("res"), "-o", at("res.zip")]);

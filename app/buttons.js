@@ -24,6 +24,7 @@ function wireUp() {
   $("pickerShut").onclick = () => { $("picker").close(); showView("read"); goTo(0, 0); closeBook(false); };
   $("openDisplay").onclick = openSettings;
   $("aboutOpen").onclick = () => $("about").showModal();
+  wireVersionRow();
   wireUpdates();  //@ updates
   document.querySelectorAll("[data-close]").forEach(btn => btn.onclick = () => btn.closest("dialog").close());
   document.querySelectorAll("[data-view]").forEach(btn => btn.onclick = () => showView(btn.dataset.view));
