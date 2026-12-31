@@ -1,0 +1,51 @@
+<!-- ===================== VERSE ACTIONS (after tapping a verse) ===================== -->
+<div class="float" id="actions" hidden>
+  <div class="actionTop">
+    <strong id="actionRef"></strong>
+    <button id="tapSetup" class="quiet" aria-label="Choose what shows when you tap">&#9881;</button>
+    <button id="closeActions" class="quiet" aria-label="Close">&#10005;</button>
+  </div>
+  <div id="swatches"></div>
+  <div id="actionButtons">
+    <button id="addNote">Note</button>
+    <button id="pinAbove" data-tap="pin">Pin above</button>
+    <button id="pinBelow" data-tap="pin">Pin below</button>
+    <button id="favorite" data-tap="fav">&#9733; Favorite</button>  <!--@ favorites -->
+    <button id="bookmark" data-tap="mark">&#128278; Bookmark</button>
+    <button id="listenHere" data-tap="listen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg> From here</button>  <!--@ aloud -->
+    <button id="audioFile" data-tap="audio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zm13-1.5v9c2-1 3-2.600 3-4.500s-1-3.500-3-4.500z"/></svg> Audio file</button>  <!--@ aloud -->
+    <button id="compareHere" data-tap="compare">Compare</button>  <!--@ compare -->
+    <button id="oldWords" data-tap="words">Old words</button>  <!--@ words -->
+  </div>
+</div>
+
+<!--@begin aloud -->
+<!-- ===================== READ-ALOUD CONTROLS ===================== -->
+<div class="float" id="player" hidden>
+  <div>
+    <button id="pause"><span id="pauseIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></span><span id="playIcon" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span> <span id="pauseWord">Pause</span></button>
+    <button id="stop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg> Stop</button>
+    <select id="rate" aria-label="Reading speed"><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.25">Fast</option><option value="1.5">Faster</option></select>
+    <select id="voice" aria-label="Voice"></select>
+  </div>
+  <p class="hint" id="playerMsg" hidden></p>
+</div>
+
+<!-- ===================== AUDIO FILE OF ONE VERSE ===================== -->
+<div class="float" id="audioBox" hidden>
+  <strong id="audioRef"></strong>
+  <p class="hint" id="audioMsg"></p>
+  <audio id="audioPlayer" controls hidden></audio>
+  <div><button class="primary" id="audioSave" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3.500-3.500L18 11l-6 6-6-6 1.500-1.500L11 13zM4 19h16v2H4z"/></svg> Save audio file</button><button id="audioClose">Close</button></div>
+</div>
+<!--@end -->
+
+<!-- ===================== BOTTOM BAR ===================== -->
+<nav aria-label="Screens">
+  <button data-view="read"><svg viewBox="0 0 24 24"><path d="M12 6C9.500 4.500 6.500 4 3 4.500v14c3.500-.500 6.500 0 9 1.500 2.500-1.500 5.500-2 9-1.500v-14C17.500 4 14.500 4.500 12 6zm0 0v14"/></svg>Read</button>
+  <button data-view="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>Search</button>
+  <button data-view="compare"><svg viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg>Compare</button>  <!--@ compare -->
+  <button data-view="study"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Study</button>
+  <button data-view="words"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Words</button>  <!--@ words -->
+  <button data-view="print"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>Print</button>
+</nav>

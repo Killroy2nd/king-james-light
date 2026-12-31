@@ -1,0 +1,403 @@
+# All parts of the app
+
+Made by `node tools/list_parts.js`.
+
+## core: useful on any page
+
+Each file is a JavaScript module on its own. It knows nothing about the screens, takes what it needs as input and gives a result back. PC Church uses these too.
+
+### THE MARKS INSIDE A VERSE
+`core/markup.js`, 30 lines
+
+In the stored text [ ] stands around words printed in italics (added by the translators) and { } around the words of Jesus (red letters). These functions read those marks. They never change a word.
+
+- Gives: `plain`, `pieces`, `bare`, `clean`, `nameOf`
+- Uses: nothing else
+
+### OPEN PACKED TEXT
+`core/unpack.js`, 8 lines
+
+The Bible text is packed (gzip, written as base64) so the app stays small. The browser itself can open it again; no library is needed.
+
+- Gives: `unzip`
+- Uses: nothing else
+
+### HOW FAR APART TWO WORDS ARE
+`core/spelling.js`, 18 lines
+
+Used to understand a misspelled word or book name.
+
+- Gives: `editDistance`
+- Uses: nothing else
+
+### UNDERSTAND A PLACE LIKE "John 3:16"
+`core/find-place.js`, 23 lines
+
+Also takes short names (Gen 1), one chapter books and small spelling mistakes. Gives { b, c, v } or null when it is not a place.
+
+- Gives: `parseReference`
+- Uses: spelling
+
+### WORDS THAT BELONG TOGETHER
+`core/related-words.js`, 72 lines
+
+Lists for the search. Add a word here and the search knows it.
+
+- Gives: `RELATED`, `OLD_SAME`, `AS_PRINTED`
+- Uses: nothing else
+
+### WHAT A SEARCH IS LOOKING FOR
+`core/search-plan.js`, 67 lines
+
+Turns the typed words into a plan: old forms (you = thee), word endings, related words, and the nearest real word for a spelling mistake. "text" is always text[book][chapter][verse].
+
+- Gives: `WORD`, `NO_SPACES`, `tokens`, `vocabFor`, `wordCounts`, `fixSpelling`, `familyOf`, `searchPlan`
+- Uses: markup, spelling, related-words
+
+### FIND THE WORDS
+`core/search-find.js`, 69 lines
+
+Looks for a search plan in one verse, or in the whole Bible. Gives back the places with the exact letters, so they can be marked.
+
+- Gives: `findIn`, `searchText`, `usedWords`
+- Uses: markup, search-plan, letter-marks
+
+### MARKS ON EXACT LETTERS
+`core/letter-marks.js`, 18 lines
+
+A highlight or underline is kept as { s, e, q }: from letter s to letter e, and the words q it covers. In another edition the same words are looked for again.
+
+- Gives: `place`, `cutAway`
+- Uses: nothing else
+
+### NOTES AND HIGHLIGHTS: WHAT A MARK LOOKS LIKE
+`core/marks-check.js`, 60 lines
+
+Every mark is a small object: { type: "hl" | "note" | "pin" | "mark" | "span" (and "fav", "inside"), b, c, v, color, text, t } A backup file from someone else could hold anything, so checkMark keeps only what fits.
+
+- Gives: `COLORS`, `INSIDE_FIELDS`, `GROUPS`, `groupFor`, `hlId`, `noteId`, `newPinId`, `spanId`, `newGroup`, `countMarks`, `checkMark`
+- Uses: tap
+
+### SMALL SOUNDS WITHOUT SOUND FILES
+`core/sounds.js`, 64 lines
+
+The browser makes them while they play. "ctx" is an AudioContext.
+
+- Gives: `hiss`, `tone`, `pageRustle`, `coverThump`
+- Uses: cover
+
+### PDF: FIT WORDS INTO LINES
+`core/pdf-lines.js`, 62 lines
+
+Knows how wide every letter of the Times fonts is and breaks text into lines, so italic and red words can stand beside ordinary ones.
+
+- Gives: `WIDTHS`, `printable`, `textWidth`, `wrap`
+- Uses: markup, page-layout
+
+### PDF: WRITE THE FILE
+`core/pdf-file.js`, 36 lines
+
+A PDF is a text file of numbered "objects". This puts finished pages into one file.
+
+- Gives: `pdfFile`
+- Uses: nothing else
+
+### PDF: LAY OUT THE BIBLE
+`core/pdf-bible.js`, 89 lines
+
+Two columns on US Letter paper (612 x 792 points), like a printed Bible, or one column for a few verses to send. "from" says what to print: { text, books, heads, subs, red, pos: { b, c }, source, noteOn(b,c,v), colorOn(b,c,v), pinsOn(b,c,v) }
+
+- Gives: `buildPdf`
+- Uses: markup, pdf-lines, pdf-file, settings, page-layout
+
+### A VERSE AS A MESSAGE
+`core/share-verse.js`, 27 lines
+
+The words, your own few words, and where they stand. copyText puts text on the clipboard.
+
+- Gives: `verseMessage`, `copyText`
+- Uses: markup
+
+## app: the screens
+
+These share the app's memory (where you are, your settings, your marks). `tools/build.js` joins them in the order of `parts.json`.
+
+### THE BIBLE TEXT IN USE
+`app/bible.js`, 86 lines
+
+It is read after the page has drawn (see start.js). BOOKS = list of book names.  TEXT[book][chapter][verse] = the words. All three numbers start at 0, so John 3:16 is TEXT[42][2][15]. Inside a verse, [ ] surrounds words printed in italics (added by the translators) and { } surrounds the words of Jesus (red letters). HEADS = Psalm headings, SUBS = the endings printed after some letters.  The main text (BASE) is the Cambridge edition. The Scholarly app has three English editions: cambridge - the Pure Cambridge Edition (the main text, BASE) standard  - the 1769 text; STD holds only the verses that differ 1611      - the first printing, in its original spelling (OLD) TEXT is whichever edition you are reading at the moment. ------------------------------------------------------------------------ */
+
+- Gives: `BOOKS`, `BASE`, `STD`, `PACKS`, `packed`, `loadPack`, `isHebrew`, `packError`, `verseIn`, `shownEdition`, `useEdition`, `shownEdition`, `missing`, `useEdition`
+- Uses: unpack, text-loading, settings, chapter
+
+### LOADING THE TEXT
+`app/text-loading.js`, 52 lines
+
+Two ways, with the same result:   one page:    the whole text lies packed inside the page and is opened at once   phone/desktop: the text lies in text/ book by book. The book you are in comes                first, so the page opens quickly; the others follow right after.
+
+- Gives: `textReady`, `textDone`, `getJson`, `loadBook`, `loadText`, `afterText`, `waitForText`
+- Uses: unpack, bible, settings, marks, chapter, screens, start
+
+### SMALL HELPERS FOR THE PAGE
+`app/page-helpers.js`, 23 lines
+
+$ finds an element by its id, el makes one, addWords writes a verse with italics and red letters.
+
+- Gives: `addWords`, `el`
+- Uses: markup
+
+### WHAT THE PHONE OR COMPUTER DOES FOR US
+`app/device.js`, 88 lines
+
+Inside the phone app the browser part cannot save files or share by itself. There the app shell gives us window.KingJamesDevice with a few small jobs (see the android/ folder). In a normal browser "device" is null and the browser does it all.
+
+- Gives: `device`, `asked`, `askNumber`, `askDevice`, `giveFile`, `canShareText`, `shareText`, `toClipboard`, `deviceSpeech`, `newUtterance`
+- Uses: share-verse, settings, tap, pen, bookmark, quick-tabs, full-screen, screens, cover, start
+
+### WHERE YOU ARE, AND YOUR SETTINGS
+`app/settings.js`, 84 lines
+
+Kept in the browser's own memory on this device.
+
+- Gives: `pos`, `selected`, `draft`, `settings`, `view`, `tab`, `FONTS`, `remember`, `LITE`, `storeName`, `recall`, `applySettings`
+- Uses: page-layout, bookmark, quick-tabs, fine-look, screens, cover
+
+### SAVING HIGHLIGHTS, NOTES AND PINS
+`app/marks.js`, 21 lines
+
+The look of a mark is described in core/marks-check.js. "fav" is a favorite verse and "mark" is a bookmark. For "pin", v is how many verses come before it. Marks are kept in the browser right away.
+
+- Gives: `marks`, `pending`, `cloud`, `uploading`, `setMark`, `status`
+- Uses: settings, quick-tabs
+
+### DRAWING THE CHAPTER
+`app/chapter.js`, 103 lines
+
+Turns the words into the page you see.
+
+- Gives: `reference`, `pinsAt`, `aiNotice`, `drawChapter`, `render`
+- Uses: markup, marks-check, bible, page-helpers, settings, marks, notes, tap, page-layout, scrolling, letter-marks-page, pen, pen-note, bookmark, quick-tabs, fine-look
+
+### NOTES AND PINNED NOTES
+`app/notes.js`, 84 lines
+
+The cards on the page and the box you type in.
+
+- Gives: `addSpot`, `noteCard`, `editorBox`, `focusEditor`, `startNote`, `startPin`
+- Uses: marks-check, settings, marks, chapter, tap, page-layout
+
+### TAPPING A VERSE
+`app/tap.js`, 82 lines
+
+The box with colors and buttons, and pinching to change the text size.
+
+- Gives: `lastTap`, `tapVerse`, `wirePinch`, `select`, `deselect`, `toggle`, `highlight`
+- Uses: marks-check, settings, marks, chapter, page-layout, page-turn, quick-tabs
+
+### ONE PAGE OR TWO
+`app/page-layout.js`, 60 lines
+
+Upright: the chapter is one long page. Sideways: two pages side by side (a "spread").
+
+- Gives: `spread`, `anchor`, `wide`, `calm`, `isSpread`, `spreadWidth`, `lastSpread`, `spreadOf`, `showSpread`, `layout`, `reveal`, `noteAnchor`, `relayout`
+- Uses: settings, scrolling
+
+### TURNING THE PAGE
+`app/page-turn.js`, 126 lines
+
+Upright a copy of the old page swings over; sideways one leaf flips over the middle, like a real book. goTo is the one way to move to another place.
+
+- Gives: `snapshot`, `flipLeaf`, `swingSheet`, `removeLeaves`, `goTo`, `turn`, `lastPage`
+- Uses: settings, chapter, tap, page-layout, sounds-on, scrolling, screens, cover
+
+### SOUND EFFECTS
+`app/sounds-on.js`, 15 lines
+
+Plays the sounds of core/sounds.js, if sounds are switched on.
+
+- Gives: `audioCtx`, `soundContext`, `pageSound`, `thump`
+- Uses: sounds, settings
+
+### THE SEARCH SCREEN
+`app/search-screen.js`, 95 lines
+
+Type words or a place. The searching itself is in core/search-*.js.
+
+- Gives: `marked`, `markOnPage`, `runSearch`, `jumpButton`
+- Uses: find-place, search-plan, search-find, bible, text-loading, chapter, page-turn, start
+
+### MY STUDY
+`app/study.js`, 43 lines
+
+Your notes, highlights and bookmarks (and favorites), each on its own tab, with a search box.
+
+- Gives: `showStudy`
+- Uses: markup, letter-marks, settings, marks, chapter, page-turn, search-screen, pen-note, quick-tabs
+
+### BACK UP AND SHARE YOUR NOTES
+`app/backup.js`, 83 lines
+
+The file is plain JSON. Opening one only ever adds to what you have: your own notes and colors are never replaced or removed.
+
+- Gives: `incoming`, `exportMarks`, `readBackup`, `addBackup`
+- Uses: marks-check, bible, settings, marks, chapter, study, save-file
+
+### SCROLLING THROUGH THE BIBLE
+`app/scrolling.js`, 48 lines
+
+Chapters follow one another down the page; more are fetched at both ends.
+
+- Gives: `scrolling`, `CHAPTERS`, `range`, `indexOf`, `currentBlock`, `topEdge`, `bottomEdge`, `listChapters`, `activate`, `scrollToChapter`, `followScroll`
+- Uses: bible, settings, chapter
+
+### HIGHLIGHTS AND UNDERLINES ON THE PAGE
+`app/letter-marks-page.js`, 54 lines
+
+One mark per verse: { type:"span", kind:"hl"|"ul", b, c, v, s, e, q, color, text, g, t } s and e count letters in the verse, q is what they cover and g ties together everything drawn for one note.
+
+- Gives: `spanIndex`, `indexSpans`, `decorate`, `wordsIn`, `redecorate`
+- Uses: letter-marks, pdf-lines, marks, start
+
+### THE HIGHLIGHTER AND THE UNDERLINE PEN
+`app/pen.js`, 117 lines
+
+Drag over the words; the marks follow your finger, letter by letter.
+
+- Gives: `pen`, `stroke`, `session`, `erasing`, `letterAt`, `strokeRanges`, `preview`, `commit`, `nearEdge`, `extend`, `endStroke`, `setPen`
+- Uses: letter-marks, marks-check, settings, marks, tap, page-layout, scrolling, letter-marks-page, pen-note, bookmark, quick-tabs
+
+### THE NOTE THAT GOES WITH AN UNDERLINE
+`app/pen-note.js`, 31 lines
+
+Opens when the underline pen is put down, or when an underline is tapped.
+
+- Gives: `groupOf`, `noteFor`, `openNote`, `saveSpanNote`, `deleteSpanNote`
+- Uses: marks, chapter
+
+### THE BOOKMARK BUTTON
+`app/bookmark.js`, 49 lines
+
+Places a bookmark on a verse you can see.
+
+- Gives: `placing`, `versesOnScreen`, `stopPlacing`, `startPlacing`, `placeMark`, `toolsFor`
+- Uses: marks, chapter, tap, page-layout, scrolling, pen, quick-tabs, full-screen
+
+### CONNECTING THE READER'S TOOLS
+`app/reader-buttons.js`, 51 lines
+
+Buttons and finger movements of the pens, and the settings for reading.
+
+- Gives: `wireReader`
+- Uses: marks-check, settings, chapter, page-layout, scrolling, pen, pen-note, bookmark, screens
+
+### QUICK TABS
+`app/quick-tabs.js`, 122 lines
+
+Bookmarks you can reach from the page edge. A bookmark is a side tab if you said so for that one (quick: true/false). If you never said, two settings decide.
+
+- Gives: `favoriteTab`, `favoriteTab`, `isQuick`, `TAB_COLORS`, `shortName`, `drawnTabs`, `tabList`, `armed`, `setQuick`, `drawTabs`, `drawToolButton`, `pressTools`, `openTab`, `showTabName`, `hideTabName`, `fanTabs`, `offerTimer`, `offerQuick`, `syncTabSettings`
+- Uses: bible, settings, marks, chapter, tap, page-layout, page-turn, scrolling, pen, bookmark
+
+### QUICK TABS: FINGERS AND SETTINGS
+`app/quick-tabs-touch.js`, 56 lines
+
+Tap, hold or slide along the side tabs.
+
+- Gives: `wireTabs`
+- Uses: settings, marks, pen, bookmark, quick-tabs, start
+
+### THE TOUR
+`app/tour.js`, 80 lines
+
+Points at each thing and says what it does.
+
+- Gives: `TOOL_TIP`, `TOUR`, `tourSteps`, `onScreen`, `tourTarget`, `startTour`, `showStep`, `wireTour`, `tourOffered`, `maybeTour`
+- Uses: markup, letter-marks, settings, tap, page-turn, scrolling, pen, bookmark, screens
+
+### FULL SCREEN
+`app/full-screen.js`, 27 lines
+
+Just the page, the side tabs and a way out.
+
+- Gives: `fullPage`, `setFull`, `wireFull`
+- Uses: device, settings, page-layout, quick-tabs, screens
+
+### THE FINE BIBLE LOOK
+`app/fine-look.js`, 82 lines
+
+Drop capitals and running heads (and book title pages, a silk ribbon and gilt edges). Each is switched on and off by a class on the body, so nothing needs redrawing.
+
+- Gives: `english`, `english`, `finish`, `showHeads`, `headsDue`, `headsSoon`, `LOOKS`, `applyLooks`, `wireLooks`
+- Uses: bible, settings, marks, chapter, page-layout, search-screen, cover
+
+### PRESS AND HOLD A VERSE TO COPY IT
+`app/hold-copy.js`, 51 lines
+
+The verse lights up after half a second and is copied when you let go (phones only allow copying then). Can be switched on and off in the settings.
+
+- Gives: `toastTimer`, `toast`, `copyHeld`, `wireHold`
+- Uses: markup, device, settings, chapter, pen, bookmark
+
+### SEND A VERSE
+`app/send.js`, 75 lines
+
+By email, text message or the share menu of the phone.
+
+- Gives: `sendAt`, `fillNumbers`, `showSend`, `fillSend`, `sendMessage`, `previewSend`, `copyVerse`, `wireSend`
+- Uses: share-verse, bible, device, settings, chapter, page-layout, scrolling, pdf-screen
+
+### SCREENS, AND CHOOSING A BOOK AND CHAPTER
+`app/screens.js`, 60 lines
+
+Switches between the screens at the bottom.
+
+- Gives: `SCREENS`, `isReading`, `showView`, `pickBook`, `pickChapter`, `choose`
+- Uses: bible, settings, page-layout, page-turn, study, scrolling, bookmark, send
+
+### THE CLOSED BIBLE
+`app/cover.js`, 105 lines
+
+A box built from flat pieces placed in 3D by the style sheet.
+
+- Gives: `START_ANGLE`, `angle`, `turnBook`, `grains`, `grain`, `dressCover`, `behindCover`, `showCover`, `closeBook`
+- Uses: settings, tap, page-layout, sounds-on
+
+### OPENING THE CLOSED BIBLE
+`app/cover-open.js`, 95 lines
+
+Dragging turns it. Tapping knocks on it, swings the front cover open, zooms into the title page, then fades to your place in the text.
+
+- Gives: `hideCover`, `openBible`, `wireCover`
+- Uses: settings, page-layout, page-turn, sounds-on, tour, screens, cover
+
+### GIVE A FINISHED FILE TO THE PERSON
+`app/save-file.js`, 28 lines
+
+One place for all saving: PDF, backup, sound. The phone app has its own way.
+
+- Gives: `saveFile`
+- Uses: device
+
+### PRINT AND SEND AS PDF
+`app/pdf-screen.js`, 77 lines
+
+The buttons for PDFs. The file itself is made in core/pdf-*.js.
+
+- Gives: `pdfSource`, `sendFile`, `canShareFiles`, `sharePdf`, `keepPdf`, `showSendAs`, `savePdf`
+- Uses: marks-check, pdf-bible, bible, text-loading, device, settings, marks, chapter, send, save-file
+
+### CONNECTING THE BUTTONS
+`app/buttons.js`, 135 lines
+
+Every button, switch and key of the screens.
+
+- Gives: `wireUp`
+- Uses: marks-check, bible, settings, chapter, notes, tap, page-turn, search-screen, study, backup, scrolling, pen, reader-buttons, quick-tabs-touch, tour, full-screen, fine-look, hold-copy, send, screens, cover, pdf-screen, start
+
+### START THE APP
+`app/start.js`, 38 lines
+
+Unpacks the text, reads your settings and draws the first page.
+
+- Gives: `start`
+- Uses: bible, text-loading, settings, chapter, scrolling, tour, screens, cover, cover-open, buttons

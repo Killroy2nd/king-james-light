@@ -1,0 +1,17 @@
+{
+  "cambridge": {
+    "books": 66,
+    "chapters": 1189,
+    "verses": 31102,
+    "empty": 0,
+    "sha256": "0f81c83993d8138eb949a2fe592bb9d56f6b2a17f6ccca1e1e282ef4ab589898"
+  },
+  "headings": {
+    "count": 138,
+    "sha256": "7b7fa15cd76756efe8d5840a7af16b2fe2d2f3148f4b8263d867708640f95e59"
+  },
+  "endings": {
+    "count": 14,
+    "sha256": "55b95bb205168b7d6cec6b3d077f60f9cba70db6d1083b6e8d3b38534d9276d3"
+  }
+}

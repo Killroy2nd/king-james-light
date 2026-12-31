@@ -1,0 +1,54 @@
+<!-- ===================== THE CLOSED BIBLE ===================== -->
+<div id="cover" hidden>
+<!--@begin thump -->
+  <div id="thumpTop" hidden>
+    <div id="thumpNumbers"><span>Thumps: <span id="thumpCount">0</span></span><span id="thumpTime">15s</span></div>
+    <div id="meter" role="progressbar" aria-label="Thump meter"><div id="meterFill"></div></div>
+    <p id="thumpHint"></p>
+  </div>
+<!--@end -->
+  <div id="scene" role="button" tabindex="0" aria-label="Open the Bible">
+    <div id="book">
+      <div class="board backBoard"></div>
+      <div id="spine"><span>HOLY BIBLE</span></div>
+      <div class="edge" id="fore"></div><div class="edge cap" id="capTop"></div><div class="edge cap" id="capBottom"></div>
+      <div id="titlePage"><span>THE</span><b>HOLY BIBLE</b><span>containing the Old and<br>New Testaments</span><span>&#10087;</span><span id="titleFoot">KING JAMES VERSION</span></div>
+      <div id="frontCover">
+        <div class="board"><div class="art"><span class="cross">&#10013;</span><b>HOLY<br>BIBLE</b><span>KING JAMES</span><span id="coverName"></span></div></div>
+        <div class="inside">
+          <div id="plate" hidden><span>This Bible belongs to</span><b id="plateName"></b></div>  <!--@ inside -->
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Drag to turn it around. Tap to open.</p>
+  <div id="coverButtons">
+    <button class="primary" id="openBible">Open</button>
+    <button id="insideBtn">Inside cover</button>  <!--@ inside -->
+    <button id="customize">Customize</button>
+    <button id="thumpMode">Thump mode</button>  <!--@ thump -->
+    <button id="coverMarks">My marks</button>
+    <button id="skipCover">Skip</button>
+  </div>
+<!--@begin thump -->
+  <button id="quitThump" hidden>Back</button>
+  <div id="reward" role="status" hidden><b>Congratulations, you're a Bible thumper!</b><span id="rewardRank"></span></div>
+  <div id="results" hidden>
+    <div id="resultsBox">
+      <h2 id="resultsHead"></h2>
+      <p id="resultsLine"></p>
+      <strong>High scores</strong>
+      <ol id="scores"></ol>
+      <button class="primary" id="again">Thump again</button> <button id="doneThump">Done</button>
+    </div>
+  </div>
+<!--@end -->
+  <div id="coverPanel" hidden>
+    <label>Material <select id="material"><option value="leather">Leather</option><option value="wood">Wood</option><option value="cloth">Cloth</option><option value="metal">Metal</option></select></label>
+    <label>Cover color <input type="color" id="coverColor"></label>
+    <label>Lettering <select id="letters"><option value="#e3bd62">Gold</option><option value="#e8ebef">Silver</option><option value="#15100a">Black</option></select></label>
+    <label>Name on the cover <input type="text" id="ownerName" maxlength="30" placeholder="Optional"></label>
+    <label>Sounds <input type="checkbox" id="coverSounds"></label>
+    <button id="doneCustomize">Done</button>
+  </div>
+</div>

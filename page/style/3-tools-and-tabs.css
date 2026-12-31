@@ -1,0 +1,35 @@
+/* [STYLE: TOOLS AND TABS] */
+/* ---------- Bookmark, highlighter and underline buttons ---------- */
+#tools{position:fixed;right:8px;bottom:calc(var(--nav) + 8px);z-index:4;opacity:.85}
+#tools.left{right:auto;left:8px}
+#tools button{width:46px;height:46px;padding:0;border-radius:50%;box-shadow:0 2px 8px #0004;display:grid;place-items:center}
+#tools button.on{background:var(--accent);color:var(--page)}
+#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#toolMenu{bottom:calc(var(--nav) + 118px);width:min(260px,calc(100% - 40px))}
+#toolMenu button{display:flex;align-items:center;gap:12px;width:100%;margin:3px 0;text-align:left}
+#toolMenu svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+/* ---------- Quick tabs on the page edge ---------- */
+#quickTabs{position:fixed;right:0;top:calc(var(--top) + 14px);bottom:calc(var(--nav) + 62px);z-index:4;width:26px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#quickTabs[hidden],#tabName[hidden],#tabOffer[hidden]{display:none}
+#quickTabs.left{right:auto;left:0;align-items:flex-start}
+body.tooltab #quickTabs{bottom:calc(var(--nav) + 118px)}
+#toolTab{position:fixed;right:0;bottom:calc(var(--nav) + 62px);z-index:4;width:calc(var(--wide) + 10px);height:50px;padding:0;border:0;border-radius:10px 0 0 10px;background:var(--accent);color:var(--page);opacity:max(var(--strength),.55);box-shadow:0 2px 8px #0004;display:grid;place-items:center}
+#toolTab[hidden],#tools[hidden],#toolMenu[hidden]{display:none}
+#toolTab.left{right:auto;left:0;border-radius:0 10px 10px 0}
+#toolTab.on{opacity:1;width:calc(var(--wide) + 22px)}
+#toolTab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.qtab{flex:0 1 58px;min-height:6px;width:calc(var(--wide) + var(--grow,0) * 26px);padding:0;border:0;border-radius:9px 0 0 9px;overflow:hidden;cursor:pointer;color:#fff;
+  background:linear-gradient(to left,var(--c) 55%,color-mix(in srgb,var(--c) 25%,transparent));opacity:var(--strength);
+  transition:width .12s ease-out,opacity .2s}
+.qtab.new{animation:tabIn .35s ease-out}
+.left .qtab{border-radius:0 9px 9px 0;background:linear-gradient(to right,var(--c) 55%,color-mix(in srgb,var(--c) 25%,transparent))}
+.qtab span{writing-mode:vertical-rl;font:600 10px/1 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+#quickTabs.touching .qtab,.qtab:focus-visible{opacity:1}
+@keyframes tabIn{from{transform:translateX(100%)}}
+.left .qtab.new{animation-name:tabInLeft}
+@keyframes tabInLeft{from{transform:translateX(-100%)}}
+#tabName{position:fixed;right:64px;z-index:6;padding:10px 14px;box-shadow:0 4px 18px #0005;background:var(--bar);border:1px solid var(--accent);border-radius:10px;text-align:left}
+#tabName.left{right:auto;left:64px}
+#tabName small{display:block;color:var(--dim)}
+#tabOffer{bottom:calc(var(--nav) + 58px);white-space:nowrap}
+.tabToggle{margin:2px 0 6px;font-size:13px}

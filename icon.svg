@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- drawn in code for this app: a closed Bible with a cross -->
+<rect width="512" height="512" fill="#f6f1e4"/>
+<path d="M150 84h224a22 22 0 0 1 22 22v286H150z" fill="#1d4b63"/><path d="M150 84h-8a28 28 0 0 0-28 28v294a28 28 0 0 1 28-28h8z" fill="#123344"/>
+<path d="M142 378h254v44H142a22 22 0 0 1 0-44z" fill="#fbf6e6"/><path d="M142 389h254M138 400h258M142 411h254" stroke="#cbb98c" stroke-width="3" fill="none"/>
+<path d="M142 422h254v12H142a28 28 0 0 1-28-28 28 28 0 0 0 28 16z" fill="#1d4b63"/>
+<rect x="172" y="106" width="202" height="250" rx="6" fill="none" stroke="#f0d68a" stroke-width="6"/>
+<path d="M262 142h22v52h46v22h-46v104h-22V216h-46v-22h46z" fill="#f0d68a"/><path d="M330 378h22v78l-11-13-11 13z" fill="#a5121f"/></svg>

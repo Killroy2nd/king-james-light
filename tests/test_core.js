@@ -1,0 +1,39 @@
+// [TEST: THE CORE PARTS]  Every core part is loaded on its own and asked for known answers.
+"use strict";
+const fs = require("fs"), path = require("path"), { readBible } = require("../tools/read_data.js"), { fingerprint } = require("../tools/text_check.js");
+const CORE = path.join(__dirname, "..", "core"), assert = require("assert");
+let n = 0; const ok = (name, a, b = true) => { assert.deepStrictEqual(a, b, name); n++; };
+(async () => {
+  const m = {}; for (const f of fs.readdirSync(CORE).filter(f => f.endsWith(".js"))) m[f.slice(0, -3)] = await import(path.join(CORE, f));
+  const { text, books, heads, subs } = readBible();
+  ok("31,102 verses", fingerprint(text).verses, 31102);
+  const v = text[42][2][15];
+  ok("John 3:16", m.markup.plain(v).includes("God so loved the world, that he gave his only begotten Son"));
+  // taking the marks out and putting the pieces together again must give the same letters, for every verse
+  ok("no letter lost", text.every(b => b.every(c => c.every(w => m.markup.pieces(w).map(p => p.text).join("") === m.markup.plain(w)))));
+  ok("red words are known", m.markup.pieces("{a [b]} c").map(p => [p.red, p.italic]), [[true, false], [true, true], [false, false]]);
+  ok("name", m.markup.nameOf(books, 42, 2, 15), "John 3:16");
+  const at = q => m["find-place"].parseReference(q, books, text);
+  ok("place", at("John 3:16"), { b: 42, c: 2, v: 15 }); ok("short", at("gen 1"), { b: 0, c: 0, v: undefined }); ok("mistake", at("Jhon 3:16"), { b: 42, c: 2, v: 15 });
+  ok("no such chapter", at("John 99"), null); ok("words are no place", at("faith"), null); ok("Psalm", at("psalm 23:1"), { b: 18, c: 22, v: 0 });
+  const find = (q, rel) => m["search-find"].searchText(text, m["search-plan"].searchPlan(q, rel, true, text), false);
+  ok("search phrase", find("Jesus wept").exact.map(r => m.markup.nameOf(books, r.b, r.c, r.v)), ["John 11:35"]);
+  ok("nothing found", find("telephone wire").exact.length, 0);
+  ok("related", find("fear", true).related.length > 0);
+  if (m["compare-words"]) ok("differs", m["compare-words"].changedWords("a b c", "a x c").changed, [false, true, false]);
+  ok("mark moved", m["letter-marks"].place("In the beginning God", { s: 0, e: 3, q: "God" }), [17, 20]);
+  const check = x => m["marks-check"].checkMark(x, text);
+  ok("bad mark", check({ type: "hl", b: 99, c: 0, v: 0, color: "green" }), null); ok("bad color", check({ type: "hl", b: 0, c: 0, v: 0, color: "url(x)" }), null);
+  ok("note stays", check({ type: "note", b: 0, c: 0, v: 0, text: "A", t: 5 }), { type: "note", b: 0, c: 0, v: 0, color: "", text: "A", t: 5 });
+  if (m.holidays) { ok("Easter 2026", m.holidays.easterDay(2026).toDateString(), "Sun Apr 05 2026"); ok("no holiday", m.holidays.holidayOn(new Date(2026, 6, 4)), ""); }
+  ok("message", m["share-verse"].verseMessage({ verses: text[42][10], from: 34, to: 34, where: "John 11:35", source: "KJV", own: "" }).body, "Jesus wept.\n\nJohn 11:35 (KJV)");
+  const none = () => [], pdf = m["pdf-bible"].buildPdf({ text, books, heads, subs, red: false, pos: { b: 18, c: 22 }, source: "KJV", noteOn: () => "", colorOn: () => "", pinsOn: none }, "chapter", 12, true);
+  const words = Buffer.from(await pdf.arrayBuffer()).toString("latin1"); ok("pdf", words.startsWith("%PDF-1.4") && words.endsWith("%%EOF") && words.includes("PSALM 23"));
+  if (m["book-titles"]) ok("66 titles", m["book-titles"].BOOK_TITLES.length, 66);
+  if (fs.existsSync(path.join(__dirname, "../data/packs/lang-dict.js"))) {
+    const packed = fs.readFileSync(path.join(__dirname, "../data/packs/lang-dict.js"), "utf8").match(/"(H4sI[^"]+)"/)[1];
+    const list = m["old-words"].readWords(JSON.parse(await m.unpack.unzip(packed)));
+    ok("old word", m["old-words"].lookUp(list, "loveth").length > 0); ok("words of a verse", m["old-words"].wordsOfVerse(list, v).length > 2);
+  }
+  console.log(n + " answers of the core parts are right.");
+})().catch(e => { console.error(e.message); process.exit(1); });

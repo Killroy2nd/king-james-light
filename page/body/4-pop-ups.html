@@ -1,0 +1,86 @@
+<!-- ===================== POP-UP BOXES ===================== -->
+<dialog id="picker">
+  <div class="top"><strong id="pickerTitle"></strong><span><button id="pickerBack">All books</button> <button data-close>Cancel</button></span></div>
+  <div id="pickerBody"></div>
+  <button id="pickerMaps" style="display:block;width:100%;margin-top:1rem">Maps in the back</button>  <!--@ maps -->
+  <button id="pickerShut" style="display:block;width:100%;margin-top:1rem">Close the book</button>
+</dialog>
+<!--@begin inside -->
+<dialog id="insideCover">
+  <div class="top"><strong>Inside the front cover</strong><button data-close>Done</button></div>
+  <label class="stack">This Bible belongs to <input type="text" id="in-owner"></label>
+  <label class="stack">How to reach me (optional) <input type="text" id="in-contact"></label>
+  <label class="stack">To whoever finds it <textarea id="in-message" rows="3"></textarea></label>
+  <label class="stack">My reminders <textarea id="in-notes" rows="9" placeholder="Such as your gospel presentation"></textarea></label>
+  <button id="addOutline">Add a gospel outline</button>
+  <p class="hint">Saved as you type.</p>
+</dialog>
+<!--@end -->
+<dialog id="display">
+  <div class="top"><strong>Settings</strong><button data-close>Done</button></div>
+  <label>Edition to read <select id="edition"></select></label>  <!--@ editions -->
+  <p class="hint" id="editionHint"></p>  <!--@ editions -->
+  <label>Text size <span><button id="smaller" aria-label="Smaller text">A&minus;</button> <button id="bigger" aria-label="Bigger text">A+</button></span></label>
+  <label>Font <select id="font"><option value="classic">Classic</option><option value="times">Times</option><option value="modern">Modern</option><option value="garamond">Garamond</option><option value="baskerville">Baskerville</option></select></label>
+  <label>Text size slider <input type="range" id="sizeSlide" min="14" max="40" step="1"></label>
+  <label>Move through the Bible by <select id="turning"><option value="swipe">Turning pages</option><option value="scroll">Scrolling</option></select></label>
+  <label>Psalm titles and letter endings <input type="checkbox" id="titles"></label>
+  <label>Pinch to change text size <input type="checkbox" id="pinch"></label>
+  <label>Theme <select id="theme"><option value="paper">Paper</option><option value="sepia">Sepia</option><option value="night">Night</option>
+    <option value="candle">Candlelight</option><!--@ fine -->
+    <option value="custom">Custom</option></select></label>
+  <div id="customColors" hidden>
+    <label>Around the page <input type="color" data-color="bg"></label>
+    <label>Page <input type="color" data-color="page"></label>
+    <label>Text <input type="color" data-color="ink"></label>
+    <label>Headings and buttons <input type="color" data-color="accent"></label>
+  </div>
+  <label>Words of Jesus in red <input type="checkbox" id="redLetters"></label>  <!--@ red -->
+  <label>Bookmark and pen button <select id="toolButton"><option value="tab">Tab on the side</option><option value="bubble">Round button</option><option value="none">Hidden</option></select></label>
+  <label>Way out of full screen sits <select id="fullCorner"><option value="top right">Top right</option><option value="top left">Top left</option><option value="bottom right">Bottom right</option><option value="bottom left">Bottom left</option></select></label>
+  <div>
+    <strong>Fine Bible look</strong>
+    <label>Large first letter <input type="checkbox" id="dropCap"></label>
+    <label>Running head <input type="checkbox" id="runHead"></label>
+    <label>Book title pages <input type="checkbox" id="bookTitles"></label>  <!--@ fine -->
+    <label>Silk ribbon and gilt edges <input type="checkbox" id="gilt"></label>  <!--@ fine -->
+    <label>Paper grain and leather tabs <input type="checkbox" id="grain"></label>  <!--@ fine -->
+  </div>
+  <label>Page-turn animation <input type="checkbox" id="animate"></label>
+  <label>Sounds <input type="checkbox" id="sounds"></label>
+  <label>Two pages when turned sideways <input type="checkbox" id="twoPages"></label>
+  <label>Start with the closed Bible <input type="checkbox" id="showCover"></label>
+  <div id="tapSettings">
+    <strong>When you tap a verse</strong>
+    <p class="hint">Colors and Note always show. Add what else you want.</p>
+    <label>Open with <select id="tapStyle"><option value="double">Two taps</option><option value="single">One tap</option><option value="off">Off</option></select></label>
+    <label>Press and hold to copy <input type="checkbox" id="holdCopy"></label>
+    <label>Pin above and below <input type="checkbox" data-show="pin"></label>
+    <label>Favorite <input type="checkbox" data-show="fav"></label>  <!--@ favorites -->
+    <label>Bookmark in the tap box <input type="checkbox" data-show="mark"></label>
+    <label>Read aloud from here <input type="checkbox" data-show="listen"></label>  <!--@ aloud -->
+    <label id="audioChoice">Audio file <input type="checkbox" data-show="audio"></label>  <!--@ aloud -->
+    <label>Compare <input type="checkbox" data-show="compare"></label>  <!--@ compare -->
+    <label>Old words <input type="checkbox" data-show="words"></label>  <!--@ words -->
+  </div>
+  
+  <div id="tabSettings">
+    <strong>Quick bookmark tabs</strong>
+    <p class="hint">Choose tabs one at a time under Study, Bookmarks. Or use the switches here.</p>
+    <label>Show side tabs <input type="checkbox" id="tabsOn"></label>
+    <label>Make every bookmark a side tab <input type="checkbox" id="allTabs"></label>
+    <label>A favorite that is bookmarked becomes a tab <input type="checkbox" id="favTabs"></label>  <!--@ favorites -->
+    <label>Side <select id="tabSide"><option value="right">Right</option><option value="left">Left</option></select></label>
+    <label>Tab strength (faint to solid) <input type="range" id="tabStrength" min="15" max="100" step="5"></label>
+    <label>Tab width <input type="range" id="tabWidth" min="10" max="30" step="1"></label>
+  </div>
+  <label>Holiday decorations <select id="holiday"><option value="auto">By the calendar</option><option value="christmas">Christmas now</option><option value="easter">Easter now</option><option value="off">Off</option></select></label>  <!--@ holiday -->
+  <div>
+    <strong>Tour</strong>
+    <label>Show the tour every time I open <input type="checkbox" id="tourAlways"></label>
+    <button id="replayTour">Show me around</button>
+  </div>
+  <label>Maps in the back <input type="checkbox" id="mapsOn"></label>  <!--@ maps -->
+  <button id="insideSettings">Inside cover notes</button>  <!--@ inside -->
+  <button id="closeBible">Close the Bible</button>
+</dialog>

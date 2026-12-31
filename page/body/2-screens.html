@@ -1,0 +1,123 @@
+<!-- ===================== TOP BAR ===================== -->
+<header>
+  <button class="arrow" id="prev" aria-label="Previous chapter">&#8249;</button>
+  <button id="where" aria-label="Choose book and chapter"></button>
+  <button class="arrow" id="next" aria-label="Next chapter">&#8250;</button>
+  <button id="listen" aria-label="Listen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg> <span class="lbl">Listen</span></button>  <!--@ aloud -->
+  <button id="goFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button id="openDisplay" aria-label="Settings">&#9881;</button>
+</header>
+
+<main>
+  <!-- ===================== READING SCREEN ===================== -->
+  <section id="readView">
+    <button id="holidayBanner" hidden><span id="holidayScene"></span><span id="holidayWords"></span></button>  <!--@ holiday -->
+    <div id="stage"><article class="page" id="page"></article></div>
+    <div id="status"></div>
+    <div id="copied" role="status" hidden></div>
+  </section>
+
+  <!-- ===================== SEARCH SCREEN ===================== -->
+  <section id="searchView" class="panel" hidden>
+    <h2>Search the Bible</h2>
+    <input id="search" type="search" placeholder="Words, or a place like John 3:16" aria-label="Search the Bible">
+    <label class="relline">Also find related words <input type="checkbox" id="searchRelated" checked></label>
+    <p class="hint" id="resultsTitle">Press Enter to search.</p>
+    <div id="resultsList"></div>
+  </section>
+
+  <!-- ===================== MY STUDY SCREEN ===================== -->
+  <section id="studyView" class="panel" hidden>
+    <h2>My Study</h2>
+    <div class="tabs" id="tabs">
+      <button data-tab="notes">Notes</button><button data-tab="hl">Highlights</button>
+      
+      <button data-tab="fav">Favorites</button><!--@ favorites -->
+      <button data-tab="mark">Bookmarks</button>
+    </div>
+    <input id="studySearch" type="search" placeholder="Search my notes" aria-label="Search my notes">
+    <button id="tabSettingsOpen" class="quiet" hidden>&#9881; Side tab settings</button>
+    <div id="libraryList"></div>
+
+    <details id="backup">
+      <summary>Back up or share</summary>
+      <p class="hint">Save your marks to a file to keep as a backup, or to give to someone else who uses this app. Anyone you give it to can read what is in it.</p>
+      <label><input type="checkbox" data-pick="notes" checked> Notes and pins</label>
+      <label><input type="checkbox" data-pick="hl" checked> Highlights</label>
+      <label><input type="checkbox" data-pick="fav" checked> Favorites and bookmarks</label><!--@ favorites -->
+      <label><input type="checkbox" data-pick="fav" checked> Bookmarks</label><!--@ !favorites -->
+      <label><input type="checkbox" data-pick="inside"> Inside cover (your name, contact and reminders)</label>  <!--@ inside -->
+      <button id="exportMarks" class="primary">Save to a file</button>
+      <button id="importPick">Open a file</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <div id="importAsk" hidden><p id="importInfo"></p><button id="importYes" class="primary">Add them</button> <button id="importNo">Cancel</button></div>
+      <p class="hint" id="backupMsg" role="status"></p>
+    </details>
+  </section>
+
+<!--@begin words -->
+  <!-- ===================== OLD DICTIONARY SCREEN ===================== -->
+  <section id="wordsView" class="panel" hidden>
+    <h2>Old words</h2>
+    <p class="hint">What words meant to readers when the King James Bible was new. Spelling and doctrine are the authors' own.</p>
+    <input id="wordSearch" type="search" placeholder="Look up a word, such as charity" aria-label="Look up a word">
+    <p class="hint" id="wordStatus" role="status"></p>
+    <div id="wordList"></div>
+  </section>
+<!--@end -->
+
+<!--@begin maps -->
+  <!-- ===================== MAPS IN THE BACK ===================== -->
+  <section id="mapsView" class="panel" hidden>
+    <div class="tabs" id="mapTabs"></div>
+    <h2 id="mapTitle"></h2>
+    <p class="hint" id="mapNote"></p>
+    <div class="tabs" id="mapKey"></div>
+    <div id="mapPic"></div>
+    <p class="hint">Tap the map to make it bigger or smaller.</p>
+    <div id="mapPlaces"></div>
+    <button id="mapsClose" style="display:block;width:100%;margin-top:1rem">Close the book</button>
+  </section>
+<!--@end -->
+
+<!--@begin compare -->
+  <!-- ===================== COMPARE SCREEN ===================== -->
+  <section id="compareView" class="panel" hidden>
+    <h2 id="compareTitle">Compare editions</h2>
+    <div id="compareChoices"></div>
+    <label>Show only verses that differ (Cambridge and 1769) <input type="checkbox" id="onlyDiff"></label>
+    <button id="nextDiff">Next chapter with a difference &#8250;</button>
+    <div id="compareList"></div>
+  </section>
+<!--@end -->
+
+  <!-- ===================== PRINT SCREEN ===================== -->
+  <section id="printView" class="panel" hidden>
+    <h2>Make a printable PDF</h2>
+    <label>What to print <select id="pdfScope"><option value="chapter">This chapter</option><option value="book">This whole book</option><option value="bible">The whole Bible (large)</option></select></label>
+    <label>Print size <select id="pdfSize"><option value="10">Small</option><option value="12" selected>Medium</option><option value="15">Large</option></select></label>
+    <label>Include my highlights and notes <input type="checkbox" id="pdfMarks" checked></label>
+    <button class="primary" id="makePdf">Save PDF</button>
+    <p class="hint" id="pdfMsg"></p>
+
+    <div id="sendBox">
+      <h2>Send a verse</h2>
+      <label>Book <select id="sendBook"></select></label>
+      <label>Chapter <select id="sendChapter"></select></label>
+      <label>From verse <select id="sendFrom"></select></label>
+      <label>To verse <select id="sendTo"></select></label>
+      <label class="stack">Add a few words of your own (optional) <textarea id="sendNote" rows="2"></textarea></label>
+      <div class="tabs" id="sendAs" role="group" aria-label="Send as"><button data-as="text">Send as text</button><button data-as="pdf">Send as PDF</button></div>
+      <pre id="sendPreview"></pre>
+      <div class="sendButtons">
+        <a class="btn" id="sendEmail">Email</a>
+        <a class="btn" id="sendText">Text message</a>
+        <button id="sendShare">Share</button>
+        <button id="sendPdfShare" class="primary">Send PDF</button>
+        <button id="sendPdfSave">Save PDF</button>
+        <button id="sendCopy">Copy</button>
+      </div>
+      <p class="hint" id="sendMsg" role="status">If Email or Text does nothing here, use Copy and paste it into your message.</p>
+    </div>
+  </section>
+</main>
