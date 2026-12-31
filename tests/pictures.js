@@ -14,13 +14,15 @@ const out = path.resolve(process.argv[2] || path.join(ROOT, "screenshots")); fs.
     await shot("2-reading", "hideCover(); goTo(18,22)", 1200);
     await shot("3-marks", "goTo(42,2); setMark('hl-42-2-15',{type:'hl',b:42,c:2,v:15,color:'yellow',text:'',t:1}); setMark('note-42-2-15',{type:'note',b:42,c:2,v:15,color:'',text:'The gospel in one verse.',t:1}); setMark('mark-42-2-15',{type:'mark',b:42,c:2,v:15,color:'',text:'',t:1,quick:true}); render(); $('v14').scrollIntoView(); select(16)", 1200);
     await shot("4-search", "deselect(); showView('search'); $('search').value='green pastures'; runSearch()");
-    await shot("5-study", "tab='notes'; showView('study')");
+    await shot("5-study", "setMark('hl-18-22-0',{type:'hl',b:18,c:22,v:0,color:'green',text:'',t:2}); setMark('hl-44-7-27',{type:'hl',b:44,c:7,v:27,color:'blue',text:'',t:3}); tab=''; showView('study')");
     await shot("6-night", "settings.theme='night'; applySettings(); goTo(22,52)", 1200);
-    await shot("7-settings", "settings.theme='paper'; applySettings(); $('display').showModal()");
+    await shot("7-settings", "settings.theme='paper'; applySettings(); openSettings()");
     await shot("8-send", "$('display').close(); goTo(42,2,15); anchor=15; showView('print'); $('sendBox').scrollIntoView()");
     if ($exists("about")) await shot("9-about", "$('about').showModal()");
     if (has("compare")) { await shot("10-compare", "$('about')?.close(); settings.compare=['cambridge','original','orig','es']; goTo(42,0); showView('compare')", 2500); await shot("11-old-words", "verseWords={b:42,c:2,v:15}; $('wordSearch').value='charity'; showView('words')", 1500); await shot("12-maps", "showView('maps'); mapAt=4; showMaps()"); }
     if (has("holiday")) await shot("13-christmas", "settings.holiday='christmas'; applySettings(); goTo(41,1)", 1200);
+    await shot("15-verse", "document.querySelectorAll('dialog[open]').forEach(d=>d.close()); settings.holiday='off'; applySettings(); showView('read'); goTo(42,2); setTimeout(()=>select(15),700)", 1900);
+    if (has("aloud")) await shot("14-reading-aloud", "deselect(); document.fonts.ready.then(()=>{ startReading(15); playerMessage(''); reading&&showWord(42,2,15,[6,9]); setTimeout(()=>{playerMessage(''); $('playerVoice').textContent='';},700); })", 1200);
     if (B.errors.length) console.log(B.errors); else console.log("No messages from the browser. Pictures in " + out);
   } finally { await B.close(); site.close(); }
   function $exists(id) { return fs.readFileSync(path.join(ROOT, "built/app/index.html"), "utf8").includes(`id="${id}"`); }

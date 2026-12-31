@@ -54,7 +54,8 @@ function showVoices() {
 
 /* One voice: play, name and line (tap = choose), and "more" with the code, a name of your own, man or woman */
 function voiceRow(v, chosen) {
-  const row = el("div", "voiceChoice" + (chosen ? " chosen" : "")), play = el("button", "play"), pick = el("button", "pick"), more = el("button", "quiet", "\u22ef");
+  const row = el("div", "voiceChoice" + (chosen ? " chosen" : "")), play = el("button", "play"), pick = el("button", "pick"), more = el("button", "quiet");
+  more.append(icon("more"));
   play.dataset.play = v.name;
   play.dataset.who = v.title;
   play.onclick = () => trying?.name === v.name ? stopTrying() : tryVoice(v.name);
@@ -90,7 +91,7 @@ function voiceMore(v) {
 function markTrying() {
   document.querySelectorAll("[data-play]").forEach(b => {
     const on = trying?.name === b.dataset.play;
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? "M7 7h10v10H7z" : "M8 5l11 7-11 7z"}"/></svg>`;
+    b.replaceChildren(icon(on ? "stop" : "play"));
     b.setAttribute("aria-label", (on ? "Stop " : "Hear ") + b.dataset.who);
   });
   $("tryVoice").textContent = trying && !trying.name ? "Stop" : "Try it";

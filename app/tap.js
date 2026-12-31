@@ -1,5 +1,5 @@
 // [PART: TAPPING A VERSE]
-// The box with colors and buttons, and pinching to change the text size.
+// Which tap opens the sheet (verse-sheet.js), and pinching to change the text size.
 
 let lastTap = { v: -1, t: 0 };
 function tapVerse(v) {
@@ -50,11 +50,13 @@ function select(v) {
   closeAudio();
   selected = v;
   document.querySelectorAll(".verse").forEach(e => e.classList.toggle("sel", e.id === "v" + v));
-  $("actionRef").textContent = reference(pos.b, pos.c, v);
   $("audioFile").hidden = !canMakeAudio() || !!EDITIONS[settings.edition].pack;      // that voice only knows English  //@ audiofile
-  $("favorite").classList.toggle("on", !!marks[`fav-${pos.b}-${pos.c}-${v}`]);  //@ favorites
-  $("bookmark").classList.toggle("on", !!marks[`mark-${pos.b}-${pos.c}-${v}`]);
+  openMore(false);
+  fillSheet(v);
+  setBars(false);
+  $("tabOffer").hidden = true;
   $("actions").hidden = false;
+  clearOfSheet(v);
   $("player").hidden = true;  //@ aloud
 }
 

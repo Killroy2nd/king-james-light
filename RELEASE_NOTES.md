@@ -1,3 +1,16 @@
+# King James Light 1.4.0
+
+New: a calmer, finished look. Your notes, marks and choices stay as they are.
+
+- **More room for the words:** a quiet bar at the top, and both bars slide away while you read down. Scroll up or tap the page and they are back. (Settings, Reading, More, can switch this off.)
+- **Tap a verse:** a sheet comes up from below with five colors and clear buttons. New there: Underline, Copy and Share. Everything else is behind "More", and you choose which buttons stand in front.
+- **Search** begins with your last searches, places to go to, and well-known passages.
+- **My Study** counts your notes, highlights and bookmarks and shows the latest ones.
+- **Reading aloud** has a slim bar with place, voice and speed. It leaves the page free.
+- **Cover, book list, printing, sending, settings:** the same buttons, switches, lists and icons everywhere, in every theme. Small gray letters are easier to read.
+- Movements are short and soft, and stay away if your phone asks for less motion.
+- About and sources tells the license: free to use and share, not for sale. The full text is in the app.
+
 # King James Light 1.3.0
 
 New: voices with clear names, tidy settings, and "Update".

@@ -38,7 +38,9 @@ function runSearch(fix = true) {
   const query = $("search").value.trim();
   if (!query) return;
   const ref = parseReference(query, BOOKS, TEXT);
-  if (ref) { goTo(ref.b, ref.c, ref.v); return; }
+  if (fix) keepSearch(query);
+  $("searchHome").hidden = true;
+  if (ref) { $("resultsTitle").textContent = $("resultsList").textContent = ""; goTo(ref.b, ref.c, ref.v); return; }
 
   if (waitForText(() => runSearch(fix))) { $("resultsTitle").textContent = "Opening the text..."; return; }
   const plan = searchPlan(query, $("searchRelated").checked, fix, TEXT);

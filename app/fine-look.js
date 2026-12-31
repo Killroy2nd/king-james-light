@@ -50,13 +50,13 @@ function finish(page, b, c) {
   }
 }
 
-/* The running head stays out of sight until the chapter heading has gone by */
+/* The running head is there only while the top bar is not, and once the chapter heading has gone by */
 function showHeads() {
   for (const head of document.querySelectorAll(".runhead")) {
     const h2 = head.parentElement.querySelector("h2");
     if (!h2) continue;
     const a = h2.getBoundingClientRect(), z = head.getBoundingClientRect();
-    head.classList.toggle("on", a.bottom < z.bottom || a.right <= z.left);
+    head.classList.toggle("on", (barsAway || fullPage) && (a.bottom < z.bottom || a.right <= z.left));
   }
 }
 let headsDue = false;

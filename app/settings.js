@@ -4,7 +4,7 @@
 let pos = { b: 0, c: 0 };        // current book and chapter
 let selected = null;             // verse number that is tapped, or null
 let draft = null;                // the note you are typing right now, or null
-const settings = { size: 20, font: "classic", theme: "paper", animate: true, sounds: true, twoPages: true, showCover: true, tap: {}, tapOpen: "double", dropCap: true, runHead: true, fullCorner: "top right", turning: "swipe", titles: true, pinch: true, pen: "yellow", sendAs: "text", related: null,
+const settings = { size: 20, font: "classic", theme: "paper", animate: true, sounds: true, hideBars: true, twoPages: true, showCover: true, tap: {}, tapOpen: "double", dropCap: true, runHead: true, fullCorner: "top right", turning: "swipe", titles: true, pinch: true, pen: "yellow", sendAs: "text", related: null,
   tabs: true, tabSide: "right", tabStrength: 60, tabWidth: 18, allTabs: false, toured: false, tourAlways: false, toolButton: "tab",
   cover: { material: "leather", color: "#4a1f17", letters: "#e3bd62", name: "" },
   aloud: true, rate: "1", pitch: "1", voices: {}, myVoices: {}, readOn: true, //@ aloud
@@ -17,11 +17,11 @@ const settings = { size: 20, font: "classic", theme: "paper", animate: true, sou
   edition: "cambridge",
   custom: { bg: "#1f2a36", page: "#fdf6e3", ink: "#1f1a14", accent: "#1d5c8a" } };
 let view = "read";               // read, search, compare, study or print
-let tab = "notes";               // which list is open on My Study
+let tab = "";                    // which list is open on My Study; "" shows the latest of each
 const FONTS = {
   classic: '"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif',
   times:   '"Times New Roman",Times,serif',
-  modern:  'system-ui,Verdana,sans-serif',
+  modern:  '"Figtree",system-ui,sans-serif',
   garamond:    '"EB Garamond",Garamond,Georgia,serif',
   baskerville: '"Libre Baskerville",Baskerville,Georgia,serif'
 };
@@ -34,10 +34,10 @@ function recall(key, fallback) {
   try { const v = JSON.parse(localStorage.getItem(storeName(key))); return v ?? fallback; } catch (e) { return fallback; }
 }
 
-/* Which extra buttons the tap box shows. "Read from here" is there from the start */
+/* Which extra buttons stand in front in the sheet of a verse; the others wait behind More */
 function tapShows(name) {
   if (name === "listen" && !settings.aloud) return false;  //@ aloud
-  return settings.tap[name] ?? name === "listen";
+  return settings.tap[name] ?? (name === "listen" || name === "mark");
 }
 
 function applySettings() {
@@ -48,7 +48,7 @@ function applySettings() {
   // Custom theme: your four colors, plus three shades mixed from them
   const c = settings.custom, mine = settings.theme === "custom";
   const colors = { bg: c.bg, page: c.page, ink: c.ink, accent: c.accent, bar: c.page,
-    line: `color-mix(in srgb, ${c.ink} 18%, ${c.page})`, dim: `color-mix(in srgb, ${c.ink} 65%, ${c.page})` };
+    line: `color-mix(in srgb, ${c.ink} 18%, ${c.page})`, dim: `color-mix(in srgb, ${c.ink} 75%, ${c.page})` };
   for (const [name, value] of Object.entries(colors)) {
     if (mine) root.style.setProperty("--" + name, value); else root.style.removeProperty("--" + name);
   }
@@ -59,6 +59,7 @@ function applySettings() {
   $("titles").checked = settings.titles;
   $("pinch").checked = settings.pinch;
   $("sizeSlide").value = settings.size;
+  $("hideBars").checked = settings.hideBars;
   syncTabSettings();
   applyLooks();
   $("fullCorner").value = settings.fullCorner;
@@ -86,6 +87,7 @@ function applySettings() {
   showVoiceSettings();  //@ aloud
   document.body.classList.toggle("redletters", settings.red);  //@ red
   if (TEXT.length && $("page").firstElementChild) layout();
-  device?.barColor?.(getComputedStyle($("where").parentElement).backgroundColor);     // the phone's own bars take our color
+  colorBars();
+  fillSliders();
   remember("settings", settings);
 }

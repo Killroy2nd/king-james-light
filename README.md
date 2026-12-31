@@ -4,7 +4,7 @@ The small, simple King James Bible for your phone. Free. It works without the in
 
 | | | | | |
 | --- | --- | --- | --- | --- |
-| ![The closed Bible](screenshots/1-cover.png) | ![Psalm 23](screenshots/2-reading.png) | ![Marks and a note](screenshots/3-marks.png) | ![Search](screenshots/4-search.png) | ![Reading aloud](screenshots/14-reading-aloud.png) |
+| ![The closed Bible](screenshots/1-cover.png) | ![Psalm 23](screenshots/2-reading.png) | ![Marks and a note](screenshots/3-marks.png) | ![A verse with its colors and buttons](screenshots/15-verse.png) | ![Reading aloud](screenshots/14-reading-aloud.png) |
 
 ## What it can do
 
@@ -35,5 +35,5 @@ All 31,102 verses are checked against a fixed checksum (`node tools/text_check.j
 
 - `docs/PARTS.md` lists all parts. Every file has a title for Ctrl+F and says in plain words what it does.
 - Build: `node tools/build.js`, then `node tools/android.js` for the phone. Node.js 20 or newer, no other packages.
-- Tests: `node tests/test_core.js`, `node tests/test_phone.js`, `node tests/test_aloud.js`
+- Tests: `node tests/test_core.js`, `node tests/test_phone.js`, `node tests/test_aloud.js`, `node tests/test_look.js`
 - The build stops when a text promises something the app cannot do.

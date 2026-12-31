@@ -1,17 +1,19 @@
 /* [STYLE: READING PAGE] */
 /* ---------- The reading page ---------- */
 #stage{position:relative;perspective:1800px}
-.page{background:var(--page);border-radius:4px 14px 14px 4px;padding:30px 7% 40px;box-shadow:0 6px 24px #0003,inset 14px 0 22px -18px #0005;
+.page{background:var(--page);border-radius:4px var(--round) var(--round) 4px;padding:32px max(7%,calc(var(--wide,18px) + 6px)) 40px;box-shadow:0 6px 24px #0003,inset 14px 0 22px -18px #0005;
   font-family:var(--font);font-size:var(--size);line-height:1.65;min-height:70vh}
-.page h1{text-align:center;font-weight:normal;margin:0;font-size:1.7em;letter-spacing:.04em}
+.page h1{text-align:center;font-family:var(--title);font-weight:normal;margin:0;font-size:1.7em;letter-spacing:.04em}
 .page h2{text-align:center;font-weight:normal;margin:0 0 1em;font-size:1em;color:var(--accent);font-variant:small-caps}
 .heading{text-align:center;font-style:italic;font-size:.85em;margin:.6em 0}
 .colophon{text-align:center;font-size:.8em;color:var(--dim);margin-top:1em}
 .verse{cursor:pointer;border-radius:4px;padding:1px 2px;overflow-wrap:break-word}
 .verse sup{color:var(--accent);font-weight:bold;margin-right:.3em;font-size:.65em}
 .verse .star{margin-right:.2em;color:var(--accent)}
+.verse .star .i{width:.8em;height:.8em;fill:currentColor;vertical-align:-.06em}
 body.redletters .jesus{color:var(--red)}  /*@ red */
-.verse.sel{outline:2px dashed var(--accent)}
+.verse.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.verse.sel:not([class*="hl-"]){background:color-mix(in srgb,var(--accent) 18%,transparent)}
 /*@begin aloud */
 .flow{position:relative}
 .wordBox{position:absolute;pointer-events:none;border-radius:4px;background:color-mix(in srgb,var(--accent) 34%,transparent);border-bottom:3px solid var(--accent)}
@@ -25,17 +27,18 @@ body.redletters .jesus{color:var(--red)}  /*@ red */
 .hl-pink{background:var(--pink)}.hl-purple{background:var(--purple)}
 
 /* The thin "gap" between verses where a note can be pinned */
-.gap{display:block;width:100%;height:10px;padding:0;border:0;background:none;position:relative;font-size:12px}
+.gap{display:block;width:100%;height:10px;min-height:0;padding:0;border:0;background:none;position:relative;font-size:12px}
 .gap::after{content:"+ pin a note here";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;
-  background:var(--accent);color:var(--page);border-radius:20px;padding:0 10px;white-space:nowrap;font-family:system-ui,sans-serif}
+  background:var(--accent);color:var(--page);border-radius:20px;padding:0 10px;white-space:nowrap;font-family:var(--ui)}
 .gap:hover::after,.gap:focus-visible::after{opacity:1}
 
 /* Note cards (on a verse) and pin cards (between verses) */
-.card{font-family:system-ui,sans-serif;font-size:.78em;line-height:1.45;margin:6px 0;padding:8px 12px;border-radius:8px;
-  border:1px solid var(--line);border-left:4px solid var(--accent);white-space:pre-wrap;overflow-wrap:break-word;cursor:pointer;background:var(--bar)}
-.card b{display:block;font-size:.8em;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
-.editor textarea{display:block;width:100%;min-height:90px;margin:6px 0;resize:vertical}
+.card{font-family:var(--ui);font-size:.78em;line-height:1.45;margin:8px 0;padding:12px 14px;border-radius:var(--round);
+  border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--accent);white-space:pre-wrap;overflow-wrap:break-word;cursor:pointer;background:var(--bar)}
+.card b{display:block;margin-bottom:2px;font-size:var(--t1);font-weight:600;color:var(--accent)}
+.editor textarea{display:block;width:100%;min-height:112px;margin:0 0 12px;font-size:var(--t3)}
+.editor .noteButtons{margin:0}
 .editor{cursor:auto;white-space:normal}
 
 /* ---------- Page turning ---------- */
-.leaf{position:absolute;left:10px;right:10px;top:14px;transform-origin:left center;backface-visibility:hidden;pointer-events:none;overflow:hidden;z-index:2}
+.leaf{position:absolute;left:12px;right:12px;top:12px;transform-origin:left center;backface-visibility:hidden;pointer-events:none;overflow:hidden;z-index:2}

@@ -72,6 +72,7 @@ function showCover() {
   turnBook();
   $("cover").hidden = false;
   behindCover(true);
+  colorBars();
 }
 
 /* Swiping past the first or last page shuts the book again. From the end,

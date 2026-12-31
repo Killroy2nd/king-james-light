@@ -6,8 +6,8 @@ let CHAPTERS = [];                       // every chapter in order, as [book, ch
 let range = null;                        // first and last chapter now on the page
 const indexOf = (b, c) => CHAPTERS.findIndex(x => x[0] === b && x[1] === c);
 const currentBlock = () => $("page").querySelector(`.chapter[data-b="${pos.b}"][data-c="${pos.c}"]`);
-const topEdge = () => document.querySelector("header").offsetHeight;
-const bottomEdge = () => innerHeight - document.querySelector("nav").offsetHeight;
+const topEdge = () => barsAway ? 0 : document.querySelector("header").offsetHeight;
+const bottomEdge = () => barsAway ? innerHeight : innerHeight - document.querySelector("nav").offsetHeight;
 
 function listChapters() { CHAPTERS = TEXT.flatMap((book, b) => book.map((_, c) => [b, c])); }
 
@@ -20,11 +20,12 @@ function activate(block) {
   block.querySelectorAll(".verse").forEach(v => v.id = "v" + v.dataset.v);
   pos = { b, c };
   remember("pos", pos);
-  $("where").textContent = `${BOOKS[b]} ${c + 1}  \u25BE`;
+  showWhere(b, c);
 }
 
 function scrollToChapter() {
   const block = currentBlock();
+  setBars(false);
   if (block) window.scrollTo(0, Math.max(0, block.getBoundingClientRect().top + scrollY - topEdge() - 8));
 }
 
@@ -44,5 +45,6 @@ function followScroll() {
     const block = drawChapter(...CHAPTERS[--range.lo]), before = document.documentElement.scrollHeight;
     flow.prepend(block);
     window.scrollBy(0, document.documentElement.scrollHeight - before);
+    scrollMark = scrollWas = scrollY;            // that was not a finger
   }
 }

@@ -1,5 +1,5 @@
 // [PART: SMALL HELPERS FOR THE PAGE]
-// $ finds an element by its id, el makes one, addWords writes a verse with italics and red letters.
+// $ finds an element by its id, el makes one, icon draws one of page/body/0-icons.html, addWords writes a verse with italics and red letters.
 
 /* Put a verse on the page with its italics and red letters */
 function addWords(parent, s) {
@@ -20,4 +20,13 @@ function el(tag, className, text) {
   if (className) e.className = className;
   if (text !== undefined) e.textContent = text;
   return e;
+}
+
+function icon(name) {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), use = document.createElementNS(NS, "use");
+  svg.setAttribute("class", "i");
+  svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", "#i-" + name);
+  svg.append(use);
+  return svg;
 }

@@ -4,7 +4,7 @@ Checked at the sources on December 31, 2026. This list states facts; it is not l
 
 ## The program
 
-Written for this app. Free for any noncommercial use, not for sale: [LICENSE.md](LICENSE.md), PolyForm Noncommercial 1.0.0. No outside code library is inside. The two fonts below are the only outside files besides the text.
+Written for this app. Free for any noncommercial use, not for sale: [LICENSE.md](LICENSE.md), PolyForm Noncommercial 1.0.0. No outside code library is inside. The three fonts below are the only outside files besides the text.
 
 ## The text
 
@@ -17,6 +17,7 @@ Written for this app. Free for any noncommercial use, not for sale: [LICENSE.md]
 
 | What | Where it comes from | What the source says |
 | --- | --- | --- |
+| Figtree (buttons and menus), Latin letters | Google Fonts, version 9, taken on December 31, 2026 | SIL Open Font License 1.1, `data/fonts/figtree-LICENSE.txt` |
 | EB Garamond | Google Fonts | SIL Open Font License 1.1, `data/fonts/eb-garamond-LICENSE.txt` |
 | Libre Baskerville | Google Fonts | SIL Open Font License 1.1, "Libre Baskerville" is a reserved name, `data/fonts/libre-baskerville-LICENSE.txt` |
 

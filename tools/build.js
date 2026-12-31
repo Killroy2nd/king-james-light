@@ -39,17 +39,29 @@ function joinProgram(edition) {
 function joinStyle(edition, address) {
   const fonts = listIn("data/fonts").filter(f => f.endsWith(".woff2")).map(file => {
     const [, name, weight, slanted] = file.match(/^(.+)-(\d+)(i?)\.woff2$/);
-    const family = name === "eb-garamond" ? "EB Garamond" : "Libre Baskerville";
-    return `@font-face{font-family:"${family}";font-weight:${weight};font-style:${slanted ? "italic" : "normal"};font-display:swap;src:url(${address(file)}) format("woff2")}`;
+    const family = { "eb-garamond": "EB Garamond", "libre-baskerville": "Libre Baskerville", figtree: "Figtree" }[name];
+    return `@font-face{font-family:"${family}";font-weight:${name === "figtree" ? "400 700" : weight};font-style:${slanted ? "italic" : "normal"};font-display:swap;src:url(${address(file)}) format("woff2")}`;
   });
   return [...fonts, ...listIn("page/style").map(f => pick(read("page/style/" + f), edition.features))].join("\n");
+}
+
+/* The license of the app stands in LICENSE.md and NOTICE.md. An app without these files says nothing about it */
+const LICENSE = ["LICENSE.md", "NOTICE.md"].filter(f => fs.existsSync(path.join(ROOT, f)));
+
+/** The license for the About box: one plain line, the notice, and the full text folded away */
+function licenseText() {
+  if (LICENSE.length < 2) return "";
+  const safe = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  const parts = file => read(file).trim().split(/\n\s*\n/).map(p => p.startsWith("#") ? `<h4>${safe(p.replace(/^#+\s*/, ""))}</h4>` : `<p>${safe(p)}</p>`);
+  const [notice, ...more] = parts("NOTICE.md");
+  return `<h3>License</h3>\n<p><b>Free to use and share. Not for sale.</b></p>\n${notice}\n<details class="more" id="license"><summary>Read the license</summary>\n${[...more, ...parts("LICENSE.md")].join("\n")}\n</details>`;
 }
 
 /** The page itself, with its places filled in */
 function fillPage(edition, fill) {
   const all = { __LITE__: edition.lite ? ' class="lite"' : "", __TITLE__: edition.title, __DESCRIPTION__: edition.description,
     __ICON__: "data:image/svg+xml;base64," + Buffer.from(read("icon.svg")).toString("base64"),
-    __BODY__: listIn("page/body").map(f => pick(read("page/body/" + f), edition.features)).join("\n"), ...fill };
+    __BODY__: listIn("page/body").map(f => pick(read("page/body/" + f), edition.features)).join("\n"), __LICENSE__: licenseText(), ...fill };
   let page = read("page/page.html");
   for (const [word, value] of Object.entries(all)) page = page.replace(word, () => value);
   return page.replaceAll("__VERSION__", edition.version).replaceAll("__TITLE__", edition.title);
@@ -77,6 +89,7 @@ function buildPage(edition, bible) {
   write(path.join(out, name), fillPage(edition, { __STYLE__: `<style>\n${joinStyle(edition, font)}\n</style>`, __PROGRAM__: `<script>\n${joinProgram(edition)}</script>`,
     __DATA__: `<!-- The text of the Bible, packed -->\n<script type="text/plain" id="bible">${packed}</script>${voice}` }));
   for (const [n, file] of packFiles(edition)) fs.copyFileSync(file, path.join(out, n));
+  for (const f of LICENSE) fs.copyFileSync(path.join(ROOT, f), path.join(out, f));
   return path.join(out, name);
 }
 
@@ -91,6 +104,7 @@ function buildFolder(edition, bible) {
   bible.text.forEach((book, b) => json(`text/${b}.json`, book));
   bible.old.forEach((book, b) => json(`text/1611-${b}.json`, book));
   for (const [n, file] of packFiles(edition)) fs.copyFileSync(file, path.join(out, n));
+  for (const f of LICENSE) fs.copyFileSync(path.join(ROOT, f), path.join(out, f));
   if (edition.voiceFile) fs.copyFileSync(path.join(ROOT, "separate/voice/voice.b64"), path.join(out, "voice.b64"));
   return out;
 }

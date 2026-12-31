@@ -24,11 +24,13 @@
   <p class="hint">Drag to turn it around. Tap to open.</p>
   <div id="coverButtons">
     <button class="primary" id="openBible">Open</button>
-    <button id="insideBtn">Inside cover</button>  <!--@ inside -->
-    <button id="customize">Customize</button>
-    <button id="thumpMode">Thump mode</button>  <!--@ thump -->
-    <button id="coverMarks">My marks</button>
-    <button id="skipCover">Skip</button>
+    <div id="coverMore">
+      <button id="insideBtn">Inside cover</button>  <!--@ inside -->
+      <button id="customize">Customize</button>
+      <button id="coverMarks">My marks</button>
+      <button id="thumpMode">Thump mode</button>  <!--@ thump -->
+      <button id="skipCover">Skip</button>
+    </div>
   </div>
 <!--@begin thump -->
   <button id="quitThump" hidden>Back</button>
@@ -44,11 +46,13 @@
   </div>
 <!--@end -->
   <div id="coverPanel" hidden>
-    <label>Material <select id="material"><option value="leather">Leather</option><option value="wood">Wood</option><option value="cloth">Cloth</option><option value="metal">Metal</option></select></label>
-    <label>Cover color <input type="color" id="coverColor"></label>
-    <label>Lettering <select id="letters"><option value="#e3bd62">Gold</option><option value="#e8ebef">Silver</option><option value="#15100a">Black</option></select></label>
-    <label>Name on the cover <input type="text" id="ownerName" maxlength="30" placeholder="Optional"></label>
-    <label>Sounds <input type="checkbox" id="coverSounds"></label>
-    <button id="doneCustomize">Done</button>
+    <div class="top"><strong>Your cover</strong><button id="doneCustomize">Done</button></div>
+    <div class="rows">
+      <label><span>Material</span> <select id="material"><option value="leather">Leather</option><option value="wood">Wood</option><option value="cloth">Cloth</option><option value="metal">Metal</option></select></label>
+      <label><span>Cover color</span> <input type="color" id="coverColor"></label>
+      <label><span>Lettering</span> <select id="letters"><option value="#e3bd62">Gold</option><option value="#e8ebef">Silver</option><option value="#15100a">Black</option></select></label>
+      <label><span>Name on the cover</span> <input type="text" id="ownerName" maxlength="30" placeholder="Optional"></label>
+      <label><span>Sounds</span> <input type="checkbox" id="coverSounds"></label>
+    </div>
   </div>
 </div>

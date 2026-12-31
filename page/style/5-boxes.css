@@ -2,23 +2,22 @@
 /* ---------- The first-time tour ---------- */
 #tour{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;background:transparent;overflow:hidden}
 #tour::backdrop{background:transparent}
-#tourSpot{position:fixed;border:2px solid #fff;border-radius:12px;box-shadow:0 0 0 200vmax #000a;transition:all .3s ease}
+#tourSpot{position:fixed;border:2px solid #fff;border-radius:12px;box-shadow:0 0 0 200vmax #000a;transition:all var(--quick)}
 #tourSpot.none{border-color:transparent}
-#tourCard{position:fixed;left:50%;transform:translateX(-50%);width:min(320px,calc(100% - 32px));background:var(--page);color:var(--ink);border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px #0008;transition:top .3s ease}
+#tourCard{position:fixed;left:50%;transform:translateX(-50%);width:min(320px,calc(100% - 32px));background:var(--page);color:var(--ink);border-radius:var(--sheet);padding:16px;box-shadow:var(--shadow);transition:top var(--quick)}
+#tourCard strong{font:500 var(--t4)/1.3 var(--title)}
 #tourCard p{margin:6px 0 12px}
 #tourCard div{display:flex;gap:8px;align-items:center}
 #tourCount{margin-right:auto;color:var(--dim);font-size:12px}
-@media (prefers-reduced-motion:reduce){.qtab,#tourSpot,#tourCard{transition:none;animation:none}}
 
 body.penning #stage{touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
 body.penning .gap{visibility:hidden}
 #penBar,#placeBar{bottom:calc(var(--nav) + 58px);width:min(360px,calc(100% - 112px))}
 #tools,#toolTab{z-index:7!important}
-#penColors{display:inline-flex;gap:6px;margin:0}
-.swatch.chosen{outline:3px solid var(--accent)}
+#penColors{display:inline-flex;gap:10px;margin:0 0 4px}
+#penColors .swatch{width:36px;height:36px}
 #placeList{max-height:30vh;overflow:auto}
 #placeList button{min-width:58px}
-#spanNote textarea{width:100%}
 .noteButtons{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
 .mk{-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .mk.ul{text-decoration:underline solid var(--accent) 2px;text-underline-offset:4px;cursor:pointer}
@@ -26,20 +25,65 @@ body.penning .gap{visibility:hidden}
 
 /* ---------- Bars that float above the bottom bar ---------- */
 .float{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 8px);z-index:6;background:var(--bar);border:1px solid var(--line);
-  border-radius:14px;box-shadow:0 6px 24px #0005;padding:10px;width:min(94vw,520px);text-align:center}
-.float div{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
-#player div{margin-top:0} /*@ aloud */
+  border-radius:var(--sheet);box-shadow:var(--shadow);padding:12px;width:min(calc(100% - 24px),520px);text-align:center}
+#penBar>div,#placeBar>div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 
+/* ---------- The sheet of a verse (app/verse-sheet.js) ---------- */
+.sheet{bottom:0;z-index:8;width:min(100%,560px);max-height:80vh;overflow:auto;padding:0 16px 12px;border-width:1px 0 0;border-radius:var(--sheet) var(--sheet) 0 0;background:var(--page);
+  transform:translate(-50%,var(--pull,0px));transition:transform var(--quick);animation:sheetIn var(--quick);touch-action:none}
+@keyframes sheetIn{from{transform:translate(-50%,40%);opacity:0}}
+.handle{display:block;width:100%;height:24px;min-height:0;padding:0;border:0;background:none!important}
+.handle::after{content:"";display:block;width:36px;height:4px;margin:0 auto;border-radius:2px;background:var(--dim);opacity:.6}
+.actionTop{display:flex;align-items:center;gap:8px;text-align:left}
+.actionTop>div{flex:1;min-width:0}
+.actionTop strong{display:block;font:500 var(--t4)/1.3 var(--title)}
+.actionTop small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--dim);font:400 var(--t3)/1.3 var(--title)}
+#swatches{display:flex;justify-content:space-between;max-width:360px;margin:12px auto}
+#actionButtons{grid-template-columns:repeat(3,1fr)}
+@media (min-width:480px){#actionButtons{grid-template-columns:repeat(6,1fr)}}
+#actions:not(.open) .off{display:none}
+#actions .off{order:1}
+#moreActions{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px}
+#moreActions .i{width:18px;height:18px;transition:transform var(--quick)}
+#actions.open #moreActions .i{transform:rotate(180deg)}
 
-.voiceRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)} .voiceRow p{margin:0} .voiceRow small{display:block} /*@ finevoices */
-#player svg{pointer-events:none} #backToReading{margin-bottom:8px} /*@ aloud */
-.swatch{width:34px;height:34px;border-radius:50%;padding:0}
+/*@begin aloud */
+/* ---------- The player: one slim row (app/player-bar.js) ---------- */
+#player{z-index:8;padding:0 8px;overflow:hidden;transition:transform var(--quick)}
+body.playing #toolTab{bottom:calc(var(--nav) + 78px)}
+body.barsaway #player{transform:translate(-50%,var(--nav))}
+.playerRow{display:flex;align-items:center;min-height:56px}
+#playerSettings{flex:1;min-width:0;padding:4px 8px;border:0;background:none;text-align:left;line-height:1.25}
+#playerSettings b,#playerSettings small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#playerSettings b{font:500 17px/1.25 var(--title)}
+#playerSettings small{font-size:var(--t1);font-weight:400;color:var(--dim)}
+#pause{width:44px;background:var(--accent);color:var(--page)}
+#pause span:not(.unseen){display:grid}
+#playerSpeed{flex:none;min-width:44px;padding:4px;border:0;background:none;font-size:var(--t2);font-weight:600}
+#playerLine{height:3px;margin:0 -8px;background:var(--line)}
+#playerDone{height:100%;width:0;background:var(--accent);transition:width var(--quick)}
+#playerMsg{margin:0;padding:0 8px 12px}
+#backToReading{display:block;margin:8px auto}
+.voiceRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)} .voiceRow p{margin:0} .voiceRow small{display:block} /* natural voices */
+/*@end */
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-/* ---------- Pop-up boxes: choose a passage, display settings ---------- */
-dialog{width:min(94vw,560px);max-height:85vh;background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px}
-dialog::backdrop{background:#0008}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:var(--page);padding:6px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
-.grid.numbers{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
-.grid button{padding:8px 4px;font-size:14px}
-#status{font-size:12px;color:var(--dim);text-align:center;margin-top:10px}
+/* ---------- Pop-up boxes. On a phone they come up from below ---------- */
+dialog{width:min(94vw,560px);max-height:85vh;padding:0 16px 16px;background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:var(--sheet);box-shadow:var(--shadow);overflow:auto;overscroll-behavior:contain;overflow-wrap:break-word}
+dialog::backdrop{background:#0007}
+dialog[open]{animation:boxIn var(--quick)}
+@keyframes boxIn{from{transform:translateY(24px);opacity:0}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:1;margin:0 -16px 8px;padding:8px 8px 8px 16px;background:var(--page)}
+.top strong{flex:1;min-width:0;font:500 22px/1.2 var(--title)}
+.top>button[data-close],#doneCustomize{flex:none;border:0;background:none;color:var(--accent);font-weight:600}
+.top>.ib:first-child{margin-left:-12px}
+@media (max-width:599px){
+  dialog:not(#tour){width:100%;max-width:100%;margin:auto 0 0;border-width:1px 0 0;border-radius:var(--sheet) var(--sheet) 0 0;max-height:88vh}
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px}
+.grid button{padding:4px;border-color:transparent;background:none;font-size:15px;overflow-wrap:anywhere}
+.grid.numbers{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));justify-items:center}
+.grid.numbers button{width:44px;height:44px;border-radius:50%}
+.grid button.on{background:var(--accent)}
+#status{display:table;margin:12px auto 0;padding:2px 12px;border-radius:12px;background:var(--page);font-size:var(--t1);color:var(--dim)}
+#status:empty{display:none}

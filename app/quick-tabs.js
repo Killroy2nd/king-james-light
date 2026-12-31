@@ -28,7 +28,7 @@ function drawTabs() {
   strip.hidden = !settings.tabs || view !== "read" || !!pen || !tabList.length;
   strip.classList.toggle("left", settings.tabSide === "left");
   strip.style.setProperty("--strength", settings.tabStrength / 100);
-  strip.style.setProperty("--wide", settings.tabWidth + "px");
+  document.documentElement.style.setProperty("--wide", settings.tabWidth + "px");     // the page keeps clear of it
   tabList.forEach((m, i) => {
     const key = `${m.b}-${m.c}-${m.v}`;
     const tab = el("button", "qtab" + (drawnTabs.has(key) ? "" : " new"));
@@ -52,7 +52,6 @@ function drawToolButton() {
   tab.classList.toggle("on", busy);
   $("toolBtn").classList.toggle("on", busy);
   tab.style.setProperty("--strength", settings.tabStrength / 100);
-  tab.style.setProperty("--wide", settings.tabWidth + "px");
   document.body.classList.toggle("tooltab", at === "tab");
   if (tab.hidden && bubble.hidden) $("toolMenu").hidden = true;
 }

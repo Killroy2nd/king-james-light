@@ -6,6 +6,7 @@ function wireUp() {
   $("next").onclick = () => turn(1);
   $("where").onclick = () => { pickBook(); $("picker").showModal(); };
   $("pickerBack").onclick = pickBook;
+  document.querySelectorAll("[data-part]").forEach(btn => btn.onclick = () => showTestament(+btn.dataset.part));
   // Shut the Bible from the book list; it opens again at the very beginning
   $("pickerMaps").onclick = () => { $("picker").close(); stopReading(); showView("maps"); };  //@ maps
   $("mapsOn").onchange = e => { settings.maps = e.target.checked; applySettings(); };  //@ maps
@@ -29,7 +30,7 @@ function wireUp() {
   wireUpdates();  //@ updates
   document.querySelectorAll("[data-close]").forEach(btn => btn.onclick = () => btn.closest("dialog").close());
   document.querySelectorAll("[data-view]").forEach(btn => btn.onclick = () => showView(btn.dataset.view));
-  document.querySelectorAll("[data-tab]").forEach(btn => btn.onclick = () => { tab = btn.dataset.tab; showStudy(); });
+  document.querySelectorAll("[data-tab]").forEach(btn => btn.onclick = () => { tab = tab === btn.dataset.tab ? "" : btn.dataset.tab; showStudy(); });
   $("studySearch").oninput = showStudy;
   $("exportMarks").onclick = exportMarks;
   $("importPick").onclick = () => $("importFile").click();
@@ -51,22 +52,10 @@ function wireUp() {
   $("search").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } };
   $("searchRelated").onchange = e => { settings.related = e.target.checked; remember("settings", settings); runSearch(); };
 
-  COLORS.forEach(color => {
-    const swatch = el("button", "swatch hl-" + color);
-    swatch.setAttribute("aria-label", "Highlight " + color);
-    swatch.onclick = () => highlight(color);
-    $("swatches").append(swatch);
-  });
-  const erase = el("button", "", "Erase");
-  erase.onclick = () => highlight(null);
-  $("swatches").append(erase);
-  $("addNote").onclick = startNote;
-  $("pinAbove").onclick = () => startPin(selected);
-  $("pinBelow").onclick = () => startPin(selected + 1);
-  $("favorite").onclick = () => toggle("fav");  //@ favorites
-  $("bookmark").onclick = () => toggle("mark");
-  $("closeActions").onclick = deselect;
-  $("tapSetup").onclick = () => { deselect(); openGroup("reading", "tapSettings"); };
+  wireSheet();
+  wireChoices();
+  wireBars();
+  wireSearchHome();
   $("tapStyle").onchange = e => { settings.tapOpen = e.target.value; deselect(); applySettings(); };
   document.querySelectorAll("[data-show]").forEach(box => box.onchange = () => {
     settings.tap = { ...settings.tap, [box.dataset.show]: box.checked };
@@ -86,7 +75,8 @@ function wireUp() {
 //@end
 //@begin compare
   Object.entries(EDITIONS).forEach(([key, e]) => {
-    const row = el("label", "", e.name), box = el("input");
+    const row = el("label"), box = el("input");
+    row.append(el("span", "", e.name));
     box.type = "checkbox";
     box.checked = settings.compare.includes(key);
     box.onchange = () => {

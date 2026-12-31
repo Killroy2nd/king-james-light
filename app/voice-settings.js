@@ -23,7 +23,7 @@ function loadVoices() {
 function showVoiceSettings() {
   $("aloud").checked = settings.aloud;
   $("aloudChoices").hidden = !settings.aloud;
-  $("listen").hidden = !settings.aloud;
+  $("listen").hidden = $("listenHere").hidden = !settings.aloud;
   $("rate").value = settings.rate;
   $("rateNow").textContent = Number(settings.rate).toFixed(2).replace(/0$/, "") + "\u00d7";
   $("pitch").value = settings.pitch;
@@ -62,6 +62,7 @@ function wireReading() {
   $("verseBack").onclick = () => stepVerse(-1);
   $("verseOn").onclick = () => stepVerse(1);
   $("backToReading").onclick = backToReading;
+  $("playerSpeed").onclick = nextSpeed;
   $("playerSettings").onclick = () => openGroup("listening");
   $("aloud").onchange = e => { settings.aloud = e.target.checked; if (!settings.aloud) { stopTrying(); stopReading(); } applySettings(); };
   $("rate").oninput = () => { settings.rate = $("rate").value; showVoiceSettings(); };

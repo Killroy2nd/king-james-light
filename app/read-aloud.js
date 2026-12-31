@@ -1,7 +1,7 @@
 // [PART: READING ALOUD]
 // One verse is spoken at a time. When it ends, the next one starts, and at the end of a
 // chapter the page turns and keeps going (unless Settings say to stop there).
-// It uses the voices of your phone or computer. reading-light.js shows the word.
+// It uses the voices of your phone or computer. reading-light.js shows the word, player-bar.js the bar.
 
 const speech = device?.speak ? deviceSpeech() : window.speechSynthesis;
 const isReading = () => !!reading;
@@ -10,11 +10,6 @@ let turnNumber = 0;      // goes up each time, so old "finished" events are igno
 let utterance = null;    // kept here so the browser does not throw it away early
 let pace = 15;           // letters a second at normal speed, learned while reading
 
-function playerMessage(text) {
-  $("playerMsg").textContent = text;
-  $("playerMsg").hidden = !text;
-}
-
 function startReading(v) {
   deselect();
   closeAudio();
@@ -22,6 +17,7 @@ function startReading(v) {
   showView("read");
   reading = { b: pos.b, c: pos.c, v, from: 0, paused: false };
   $("player").hidden = false;
+  roomForPlayer(true);
   pauseLabel(false);
   followAgain();
   device?.reading?.(true);                       // keep the screen on, let music pause
@@ -113,13 +109,6 @@ function readFrom(b, c, v) {
   speakVerse();
 }
 
-/* Show "Pause" with its icon, or "Resume" with the play icon */
-function pauseLabel(paused) {
-  $("pauseWord").textContent = paused ? "Resume" : "Pause";
-  $("pauseIcon").hidden = paused;
-  $("playIcon").hidden = !paused;
-}
-
 function pauseReading() {
   if (!reading || !speech) return;
   reading.paused = !reading.paused;
@@ -138,6 +127,7 @@ function stopReading() {
   speech?.cancel();
   device?.reading?.(false);
   $("player").hidden = true;
+  roomForPlayer(false);
   pauseLabel(false);
   clearLight();
 }

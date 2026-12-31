@@ -21,6 +21,9 @@ function aiNotice(key, short) {
 }
 //@end
 
+/* The small sign of a bookmark or favorite before a verse */
+function signOf(name) { const sign = el("span", "star"); sign.append(icon(name)); return sign; }
+
 function drawChapter(b, c) {
   const page = el("div", "chapter"), current = b === pos.b && c === pos.c;
   page.dataset.b = b;
@@ -40,8 +43,8 @@ function drawChapter(b, c) {
     verse.dataset.v = v;
     verse.tabIndex = 0;
     verse.append(el("sup", "", v + 1));
-    if (marks[`fav-${b}-${c}-${v}`]) verse.append(el("span", "star", "\u2605"));  //@ favorites
-    if (marks[`mark-${b}-${c}-${v}`]) verse.append(el("span", "star", "\u{1F516}"));
+    if (marks[`fav-${b}-${c}-${v}`]) verse.append(signOf("favorite"));  //@ favorites
+    if (marks[`mark-${b}-${c}-${v}`]) verse.append(signOf("bookmark"));
     if (words) {
       const inner = el("span", "words");
       inner.dataset.v = v;
@@ -96,7 +99,7 @@ function render() {
     sheet.append(flow);
     if (was !== null) window.scrollBy(0, currentBlock().getBoundingClientRect().top - was);
   }
-  $("where").textContent = `${BOOKS[b]} ${c + 1}  \u25BE`;
+  showWhere(b, c);
   layout();
   drawTabs();
   lightAgain();  //@ aloud

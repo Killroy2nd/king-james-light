@@ -1,55 +1,60 @@
-<!-- ===================== VERSE ACTIONS (after tapping a verse) ===================== -->
-<div class="float" id="actions" hidden>
-  <div class="actionTop">
-    <strong id="actionRef"></strong>
-    <button id="tapSetup" class="quiet" aria-label="Choose what shows when you tap">&#9881;</button>
-    <button id="closeActions" class="quiet" aria-label="Close">&#10005;</button>
+<!-- ===================== VERSE SHEET (after tapping a verse) =====================
+     Colors, then the buttons (app/verse-sheet.js). Buttons with data-tap stand in front when the settings say so, otherwise behind More. -->
+<div class="float sheet" id="actions" hidden>
+  <button class="handle" id="actionHandle" aria-label="Show more or less"></button>
+  <div class="actionTop"><div><strong id="actionRef"></strong><small id="actionWords"></small></div><button id="closeActions" class="ib" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div id="swatches" role="group" aria-label="Highlight color"></div>
+  <div id="actionButtons" class="acts">
+    <button class="act" id="addNote"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg><span>Note</span></button>
+    <button class="act" id="underline"><svg class="i" aria-hidden="true"><use href="#i-underline"/></svg><span>Underline</span></button>
+    <button class="act" id="copyHere"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+    <button class="act" id="shareHere"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Share</span></button>
+    <button class="act" id="listenHere" data-tap="listen" aria-label="Listen from here"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Listen</span></button>  <!--@ aloud -->
+    <button class="act" id="bookmark" data-tap="mark"><svg class="i" aria-hidden="true"><use href="#i-bookmark"/></svg><span>Bookmark</span></button>
+    <button class="act" id="favorite" data-tap="fav"><svg class="i" aria-hidden="true"><use href="#i-favorite"/></svg><span>Favorite</span></button>  <!--@ favorites -->
+    <button class="act" id="pinAbove" data-tap="pin"><svg class="i" aria-hidden="true"><use href="#i-pin-above"/></svg><span>Pin above</span></button>
+    <button class="act" id="pinBelow" data-tap="pin"><svg class="i" aria-hidden="true"><use href="#i-pin-below"/></svg><span>Pin below</span></button>
+    <button class="act" id="audioFile" data-tap="audio"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span>Audio file</span></button>  <!--@ audiofile -->
+    <button class="act" id="compareHere" data-tap="compare"><svg class="i" aria-hidden="true"><use href="#i-compare"/></svg><span>Compare</span></button>  <!--@ compare -->
+    <button class="act" id="oldWords" data-tap="words"><svg class="i" aria-hidden="true"><use href="#i-words"/></svg><span>Old words</span></button>  <!--@ words -->
+    <button class="act" id="tapSetup" data-tap="more" aria-label="Choose which buttons stand in front"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span>Buttons</span></button>
   </div>
-  <div id="swatches"></div>
-  <div id="actionButtons">
-    <button id="addNote">Note</button>
-    <button id="pinAbove" data-tap="pin">Pin above</button>
-    <button id="pinBelow" data-tap="pin">Pin below</button>
-    <button id="favorite" data-tap="fav">&#9733; Favorite</button>  <!--@ favorites -->
-    <button id="bookmark" data-tap="mark">&#128278; Bookmark</button>
-    <button id="listenHere" data-tap="listen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg> Read from here</button>  <!--@ aloud -->
-    <button id="audioFile" data-tap="audio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zm13-1.5v9c2-1 3-2.600 3-4.500s-1-3.500-3-4.500z"/></svg> Audio file</button>  <!--@ audiofile -->
-    <button id="compareHere" data-tap="compare">Compare</button>  <!--@ compare -->
-    <button id="oldWords" data-tap="words">Old words</button>  <!--@ words -->
-  </div>
+  <button id="moreActions" class="quiet" aria-expanded="false"><span>More</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button>
 </div>
 
 <!--@begin aloud -->
-<!-- ===================== READ-ALOUD CONTROLS ===================== -->
+<!-- ===================== READ-ALOUD PLAYER ===================== -->
 <div class="float" id="player" hidden>
   <button id="backToReading" class="primary" hidden>Back to the reading</button>
-  <div>
-    <button id="verseBack" aria-label="One verse back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h3v14H6zM19 5v14L9 12z"/></svg></button>
-    <button id="pause"><span id="pauseIcon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></span><span id="playIcon" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span> <span id="pauseWord">Pause</span></button>
-    <button id="verseOn" aria-label="One verse on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5h3v14h-3zM5 5l10 7-10 7z"/></svg></button>
-    <button id="stop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg> Stop</button>
-    <button id="playerSettings" class="quiet" aria-label="Voice and speed">&#9881;</button>
+  <div id="playerLine"><div id="playerDone"></div></div>
+  <div class="playerRow">
+    <button id="playerSettings" aria-label="Voice and speed"><b id="playerPlace"></b><small id="playerVoice"></small></button>
+    <button id="verseBack" class="ib" aria-label="One verse back"><svg class="i" aria-hidden="true"><use href="#i-verse-back"/></svg></button>
+    <button id="pause" class="ib"><span id="pauseIcon"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></span><span id="playIcon" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span><span id="pauseWord" class="unseen">Pause</span></button>
+    <button id="verseOn" class="ib" aria-label="One verse on"><svg class="i" aria-hidden="true"><use href="#i-verse-on"/></svg></button>
+    <button id="playerSpeed" aria-label="Speed"></button>
+    <button id="stop" class="ib" aria-label="Stop"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
-  <p class="hint" id="playerMsg" hidden></p>
+  <p class="hint" id="playerMsg" role="status" hidden></p>
 </div>
-
 <!--@end -->
+
 <!--@begin audiofile -->
 <!-- ===================== AUDIO FILE OF ONE VERSE ===================== -->
 <div class="float" id="audioBox" hidden>
   <strong id="audioRef"></strong>
-  <p class="hint" id="audioMsg"></p>
+  <p class="hint" id="audioMsg" role="status"></p>
   <audio id="audioPlayer" controls hidden></audio>
-  <div><button class="primary" id="audioSave" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10l3.500-3.500L18 11l-6 6-6-6 1.500-1.500L11 13zM4 19h16v2H4z"/></svg> Save audio file</button><button id="audioClose">Close</button></div>
+  <div class="pair"><button class="primary" id="audioSave" hidden>Save audio file</button><button id="audioClose">Close</button></div>
 </div>
 <!--@end -->
 
 <!-- ===================== BOTTOM BAR ===================== -->
 <nav aria-label="Screens">
-  <button data-view="read"><svg viewBox="0 0 24 24"><path d="M12 6C9.500 4.500 6.500 4 3 4.500v14c3.500-.500 6.500 0 9 1.500 2.500-1.500 5.500-2 9-1.500v-14C17.500 4 14.500 4.500 12 6zm0 0v14"/></svg>Read</button>
-  <button data-view="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>Search</button>
-  <button data-view="compare"><svg viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg>Compare</button>  <!--@ compare -->
-  <button data-view="study"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Study</button>
-  <button data-view="words"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Words</button>  <!--@ words -->
-  <button data-view="print"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>Print</button>
+  <button data-view="read"><svg class="i" aria-hidden="true"><use href="#i-read"/></svg>Read</button>
+  <button data-view="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search</button>
+  <button data-view="compare"><svg class="i" aria-hidden="true"><use href="#i-compare"/></svg>Compare</button>  <!--@ compare -->
+  <button data-view="study"><svg class="i" aria-hidden="true"><use href="#i-study"/></svg>Study</button>
+  <button data-view="words"><svg class="i" aria-hidden="true"><use href="#i-words"/></svg>Words</button>  <!--@ words -->
+  <button data-view="print"><svg class="i" aria-hidden="true"><use href="#i-print"/></svg>Print</button>
 </nav>

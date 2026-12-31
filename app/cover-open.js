@@ -6,6 +6,7 @@ function hideCover() {
   stopThumping();  //@ thump
   coverTimers.forEach(clearTimeout);
   $("cover").hidden = true;
+  colorBars();
   behindCover(false);
   opening = false;
   relayout();

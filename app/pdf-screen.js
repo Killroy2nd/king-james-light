@@ -51,7 +51,7 @@ function showSendAs() {
   $("sendShare").hidden = pdf || !canShareText();
   $("sendPdfShare").hidden = !pdf || !canShareFiles();
   $("sendPdfSave").hidden = !pdf;
-  $("sendMsg").textContent = !pdf ? "If Email or Text does nothing here, use Copy and paste it into your message."
+  $("sendMsg").textContent = !pdf ? "If Email or Message does nothing here, use Copy and paste it into your message."
     : canShareFiles() ? "Send PDF opens your share menu: pick Messages or email." : "Save the PDF, then attach it to your text or email.";
 }
 

@@ -44,7 +44,9 @@ function editorBox() {
   };
   const cancel = el("button", "", "Cancel");
   cancel.onclick = () => { draft = null; render(); };
-  box.append(area, save, " ", cancel);
+  const row = el("div", "noteButtons");
+  row.append(save, cancel);
+  box.append(el("b", "", draft.type === "pin" ? "Pinned note" : "Note on " + reference(draft.b, draft.c, draft.v)), area, row);
 
   if (marks[draft.id]) {                        // deleting takes two taps
     const remove = el("button", "", "Delete");
@@ -55,7 +57,7 @@ function editorBox() {
       setMark(id, null);
       render();
     };
-    box.append(" ", remove);
+    row.append(remove);
   }
   return box;
 }

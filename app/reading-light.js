@@ -21,6 +21,7 @@ function clearLight() {
 
 /* The paragraph. Goes to its chapter first, unless you are looking at another place */
 function showVerse(b, c, v) {
+  drawPlayer();
   if (following && !readingBlock(b, c)) goTo(b, c, undefined, true);
   clearLight();
   const verse = readingBlock(b, c)?.querySelector(`.verse[data-v="${v}"]`);

@@ -1,9 +1,12 @@
 <!-- ===================== POP-UP BOXES ===================== -->
 <dialog id="picker">
-  <div class="top"><strong id="pickerTitle"></strong><span><button id="pickerBack">All books</button> <button data-close>Cancel</button></span></div>
+  <div class="top"><button id="pickerBack" class="ib" aria-label="All books"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><strong id="pickerTitle"></strong><button data-close>Close</button></div>
+  <div class="segments" id="pickerParts" role="group" aria-label="Testament"><button data-part="0">Old Testament</button><button data-part="1">New Testament</button></div>
   <div id="pickerBody"></div>
-  <button id="pickerMaps" style="display:block;width:100%;margin-top:1rem">Maps in the back</button>  <!--@ maps -->
-  <button id="pickerShut" style="display:block;width:100%;margin-top:1rem">Close the book</button>
+  <div class="pair">
+  <button id="pickerMaps"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg> Maps in the back</button>  <!--@ maps -->
+  <button id="pickerShut">Close the book</button>
+  </div>
 </dialog>
 <!--@begin inside -->
 <dialog id="insideCover">
@@ -20,13 +23,13 @@
      Five groups (app/settings-groups.js). One row = <label><span>Name<small>one short line</small></span> control</label>.
      Rows stand in frames (class rows), rare things under <details class="more">. Ctrl+F: [GROUP: -->
 <dialog id="display" data-at="">
-  <div class="top"><button id="settingsBack" class="quiet" aria-label="Back to all settings" hidden>&#8249;</button><strong id="settingsTitle">Settings</strong><button data-close>Done</button></div>
+  <div class="top"><button id="settingsBack" class="ib" aria-label="Back to all settings" hidden><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><strong id="settingsTitle">Settings</strong><button data-close>Done</button></div>
   <div id="settingsList">
-    <button data-open="reading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9.500 4.500 6.500 4 3 4.500v14c3.500-.500 6.500 0 9 1.500 2.500-1.500 5.500-2 9-1.500v-14C17.500 4 14.500 4.500 12 6zm0 0v14"/></svg><span><b>Reading</b><small>Text size, font, what a tap does</small></span></button>
-    <button data-open="listening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg><span><b>Listening</b><small>Voice and speed</small></span></button>  <!--@ aloud -->
-    <button data-open="look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18zM12 3a9 9 0 0 1 0 18z"/></svg><span><b>Look</b><small>Theme, first letters, sounds</small></span></button>
-    <button data-open="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM19 15h-5v5M8.500 9h7M8.500 12.500h4"/></svg><span><b>Notes and backup</b><small>Keep a copy, side tabs</small></span></button>
-    <button data-open="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.200v.300"/></svg><span><b>About and update</b><small>Version, tour, sources</small></span></button>
+    <button data-open="reading"><svg class="i" aria-hidden="true"><use href="#i-read"/></svg><span><b>Reading</b><small>Text size, font, what a tap does</small></span></button>
+    <button data-open="listening"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span><b>Listening</b><small>Voice and speed</small></span></button>  <!--@ aloud -->
+    <button data-open="look"><svg class="i" aria-hidden="true"><use href="#i-look"/></svg><span><b>Look</b><small>Theme, first letters, sounds</small></span></button>
+    <button data-open="notes"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg><span><b>Notes and backup</b><small>Keep a copy, side tabs</small></span></button>
+    <button data-open="about"><svg class="i" aria-hidden="true"><use href="#i-about"/></svg><span><b>About and update</b><small>Version, tour, sources</small></span></button>
     <button id="closeBible">Close the Bible</button>
   </div>
   <div id="settingsPage">
@@ -51,18 +54,19 @@
       <label><span>Press and hold to copy</span> <input type="checkbox" id="holdCopy"></label>
     </div>
     <details class="more"><summary>More: buttons in the box</summary>
-      <p class="hint">Colors and Note always show. Add what else you want.</p>
-      <div class="rows">
+      <p class="hint">Note, Underline, Copy and Share are always in front. Choose what else stands there; the rest waits behind More.</p>
+      <div class="rows" id="tapButtons">
         <label><span>Pin above and below</span> <input type="checkbox" data-show="pin"></label>
         <label><span>Favorite</span> <input type="checkbox" data-show="fav"></label>  <!--@ favorites -->
         <label><span>Bookmark</span> <input type="checkbox" data-show="mark"></label>
-        <label><span>Read from here</span> <input type="checkbox" data-show="listen"></label>  <!--@ aloud -->
+        <label><span>Listen</span> <input type="checkbox" data-show="listen"></label>  <!--@ aloud -->
         <label id="audioChoice"><span>Audio file</span> <input type="checkbox" data-show="audio"></label>  <!--@ audiofile -->
         <label><span>Compare</span> <input type="checkbox" data-show="compare"></label>  <!--@ compare -->
         <label><span>Old words</span> <input type="checkbox" data-show="words"></label>  <!--@ words -->
       </div></details>
     <details class="more"><summary>More: fingers and full screen</summary>
       <div class="rows">
+        <label><span>Hide the bars while reading down<small>Scroll up or tap the page to see them</small></span> <input type="checkbox" id="hideBars"></label>
         <label><span>Pinch to change text size</span> <input type="checkbox" id="pinch"></label>
         <label><span>Bookmark and pen button</span> <select id="toolButton"><option value="tab">Tab on the side</option><option value="bubble">Round button</option><option value="none">Hidden</option></select></label>
         <label><span>Way out of full screen</span> <select id="fullCorner"><option value="top right">Top right</option><option value="top left">Top left</option><option value="bottom right">Bottom right</option><option value="bottom left">Bottom left</option></select></label>
@@ -73,7 +77,7 @@
   <!-- [GROUP: LISTENING] -->
   <section data-group="listening" id="aloudSettings">
     <div class="rows">
-      <label><span>Reading aloud<small>Tap Listen, or a verse and Read from here</small></span> <input type="checkbox" id="aloud"></label>
+      <label><span>Reading aloud<small>Tap the play button above, or a verse and Listen</small></span> <input type="checkbox" id="aloud"></label>
     </div>
     <div id="aloudChoices">
       <div class="rows">
@@ -172,10 +176,16 @@
 <!-- ===================== CHOOSE A VOICE (app/voice-picker.js) ===================== -->
 <dialog id="voices">
   <div class="top"><strong>Choose a voice</strong><button data-close>Done</button></div>
-  <div class="tabs" role="group" aria-label="Which voices to show"><button data-sex="">All</button><button data-sex="woman">Women</button><button data-sex="man">Men</button></div>
+  <div class="segments" role="group" aria-label="Which voices to show"><button data-sex="">All</button><button data-sex="woman">Women</button><button data-sex="man">Men</button></div>
   <div class="rows"><label><span>Offline only<small>Voices that work without the internet</small></span> <input type="checkbox" id="voiceOffline"></label></div>
   <p class="hint" id="voicesMsg" role="status"></p>
   <div id="voiceScroll"><div id="voiceChoices"></div>
   <p class="hint" id="voiceCount" role="status"></p></div>
 </dialog>
 <!--@end -->
+
+<!-- ===================== CHOOSE ONE OF A LIST (app/choice-sheet.js) ===================== -->
+<dialog id="choice" aria-labelledby="choiceTitle">
+  <div class="top"><strong id="choiceTitle"></strong><button data-close>Close</button></div>
+  <div id="choiceList"></div>
+</dialog>
