@@ -19,6 +19,10 @@ The small, simple King James Bible for your phone. Free. It works without the in
 
 Take `king-james-light-….apk` from the Releases page and open it on a phone with Android 8 or newer. Android asks once whether your browser or file app may install apps. A newer version goes over the old one, your notes stay. Settings, "About and update" shows your version and opens the download page.
 
+## Free, and not for sale
+
+You may use, download, share and change this app for free, for any purpose that is not commercial. You may not sell it, and you may not earn money with it, for example with ads. The terms: [PolyForm Noncommercial 1.0.0](LICENSE.md). The words of the King James Bible themselves belong to everybody.
+
 ## Your notes
 
 They stay on your phone. Nobody else can see them, and the app is not even allowed to use the internet. (Some voices of a phone work over the internet. The app marks them, and uses one only if you choose it.) So please save a backup now and then: Study, "Back up or share".

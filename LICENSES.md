@@ -4,7 +4,7 @@ Checked at the sources on December 31, 2026. This list states facts; it is not l
 
 ## The program
 
-Written for this app. No outside code library is inside. The two fonts below are the only outside files besides the text.
+Written for this app. Free for any noncommercial use, not for sale: [LICENSE.md](LICENSE.md), PolyForm Noncommercial 1.0.0. No outside code library is inside. The two fonts below are the only outside files besides the text.
 
 ## The text
 
