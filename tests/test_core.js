@@ -29,6 +29,13 @@ let n = 0; const ok = (name, a, b = true) => { assert.deepStrictEqual(a, b, name
   ok("message", m["share-verse"].verseMessage({ verses: text[42][10], from: 34, to: 34, where: "John 11:35", source: "KJV", own: "" }).body, "Jesus wept.\n\nJohn 11:35 (KJV)");
   const none = () => [], pdf = m["pdf-bible"].buildPdf({ text, books, heads, subs, red: false, pos: { b: 18, c: 22 }, source: "KJV", noteOn: () => "", colorOn: () => "", pinsOn: none }, "chapter", 12, true);
   const words = Buffer.from(await pdf.arrayBuffer()).toString("latin1"); ok("pdf", words.startsWith("%PDF-1.4") && words.endsWith("%%EOF") && words.includes("PSALM 23"));
+  if (m.passages) {
+    const P = m.passages, show = q => P.parsePassage(q, books, text).map(p => P.namePassage(p, books, text)).join(" | ");
+    for (const [q, want] of [["Romans 8:28-39", "Romans 8:28-39"], ["Psalm 23", "Psalm 23"], ["1 John 1:5-2:2", "1 John 1:5-10 | 1 John 2:1-2"], ["Genesis 1-2", "Genesis 1 | Genesis 2"], ["Jude 3", "Jude 1:3"], ["Jude", "Jude 1"],
+      ["Romans 8:28; 12:1-2", "Romans 8:28 | Romans 12:1-2"], ["John 3:16, 18", "John 3:16 | John 3:18"], ["Rom 8:1\u20134", "Romans 8:1-4"], ["Song of Solomon 2:4", "Song of Solomon 2:4"], ["Romans 99", ""], ["John 3:16-99", ""], ["John 3:9-2", ""], ["hello", ""], ["", ""]]) ok("passage " + q, show(q), want);
+    ok("every verse of the day exists", m["day-verse"].DAY_VERSES.every(q => P.parsePassage(q, books, text).length === 1));
+    ok("a new verse every day", m["day-verse"].dayEntry([1, 2, 3], "2026-12-31") !== m["day-verse"].dayEntry([1, 2, 3], "2027-01-01"));
+  }
   if (m["book-titles"]) ok("66 titles", m["book-titles"].BOOK_TITLES.length, 66);
   if (fs.existsSync(path.join(__dirname, "../data/packs/lang-dict.js"))) {
     const packed = fs.readFileSync(path.join(__dirname, "../data/packs/lang-dict.js"), "utf8").match(/"(H4sI[^"]+)"/)[1];

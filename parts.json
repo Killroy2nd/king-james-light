@@ -18,7 +18,9 @@
   "pdf-lines",
   "pdf-file",
   "pdf-bible",
-  "share-verse"
+  "share-verse",
+  "passages",
+  "day-verse"
  ],
  "app": [
   "editions",
@@ -84,6 +86,8 @@
   "inside-cover": "inside",
   "read-aloud": "aloud",
   "audio-file": "aloud",
-  "thump": "thump"
+  "thump": "thump",
+  "passages": "church",
+  "day-verse": "church"
  }
 }
