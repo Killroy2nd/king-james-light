@@ -40,7 +40,7 @@
 #cover button{background:none;color:#f3e9d6;border-color:#f3e9d655}
 #cover button.primary{background:#c9a24b;border-color:#c9a24b;color:#1d1408}
 #openBible{width:min(64vw,240px);min-height:52px;border-radius:26px;font-size:17px;font-weight:600}
-#coverMore{display:flex;flex-wrap:wrap;justify-content:center;max-width:420px}
+#coverMore{display:flex;flex-wrap:wrap;justify-content:center;max-width:330px}
 #cover #coverMore button{border:0;padding:8px 12px;font-size:var(--t2);color:#d8cbb0}
 #cover .hint{color:#d8cbb0;margin:0}
 #coverPanel{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(94vw,460px);max-height:48vh;overflow:auto;
