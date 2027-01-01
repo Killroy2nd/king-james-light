@@ -43,24 +43,7 @@
     <div id="libraryList"></div>
     <button id="tabSettingsOpen" class="quiet" hidden><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg> Side tab settings</button>
 
-    <details id="backup" class="more">
-      <summary>Back up or share</summary>
-      <p class="hint">Save your marks to a file to keep as a backup, or to give to someone else who uses this app. Anyone you give it to can read what is in it.</p>
-      <div class="rows">
-        <label><span>Notes and pins</span> <input type="checkbox" data-pick="notes" checked></label>
-        <label><span>Highlights</span> <input type="checkbox" data-pick="hl" checked></label>
-        <label><span>Favorites and bookmarks</span> <input type="checkbox" data-pick="fav" checked></label><!--@ favorites -->
-        <label><span>Bookmarks</span> <input type="checkbox" data-pick="fav" checked></label><!--@ !favorites -->
-        <label><span>Inside cover<small>Your name, contact and reminders</small></span> <input type="checkbox" data-pick="inside"></label>  <!--@ inside -->
-      </div>
-      <div class="pair">
-      <button id="exportMarks" class="primary">Save to a file</button>
-      <button id="importPick">Open a file</button>
-      </div>
-      <input type="file" id="importFile" accept=".json,application/json" hidden>
-      <div id="importAsk" hidden><p id="importInfo"></p><button id="importYes" class="primary">Add them</button> <button id="importNo">Cancel</button></div>
-      <p class="hint" id="backupMsg" role="status"></p>
-    </details>
+    <button id="studyBackup" class="quiet"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg> Back up or bring back</button>
   </section>
 
 <!--@begin words -->

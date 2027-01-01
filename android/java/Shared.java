@@ -1,4 +1,4 @@
-// [PHONE APP: SHARE A FINISHED PDF]
+// [PHONE APP: SHARE A FINISHED PDF OR BACKUP]
 // Lets the app that the person picked read this one file, and nothing else.
 package __PACKAGE__;
 
@@ -37,7 +37,7 @@ public class Shared extends ContentProvider {
     }
 
     @Override public boolean onCreate() { return true; }
-    @Override public String getType(Uri u) { return String.valueOf(u).endsWith(".pdf") ? "application/pdf" : "application/octet-stream"; }
+    @Override public String getType(Uri u) { String name = String.valueOf(u); return name.endsWith(".pdf") ? "application/pdf" : name.endsWith(".json") ? "application/json" : "application/octet-stream"; }
     @Override public Uri insert(Uri u, ContentValues v) { return null; }
     @Override public int delete(Uri u, String where, String[] args) { return 0; }
     @Override public int update(Uri u, ContentValues v, String where, String[] args) { return 0; }

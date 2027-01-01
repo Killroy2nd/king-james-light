@@ -1,83 +1,89 @@
-// [PART: BACK UP AND SHARE YOUR NOTES]
-// The file is plain JSON. Opening one only ever adds to what you have:
-// your own notes and colors are never replaced or removed.
+// [PART: SAVE OR SHARE A BACKUP]
+// Settings, Backup: one file with everything you made and chose, or only your settings.
+// How the file looks stands in core/backup-file.js. Bringing one back: app/backup-open.js.
 
-let incoming = null;                   // checked marks from a file, waiting for a yes
+let others = { marks: [], settings: {}, more: {}, ...recall("others", {}) };       // kept for the other King James app
 
-async function exportMarks() {
-  const picked = [...document.querySelectorAll("[data-pick]")].filter(x => x.checked).map(x => x.dataset.pick);
-  const list = Object.values(marks).filter(m => picked.includes(groupFor(m)))
-    .map(m => m.type === "inside" || m.type === "span" ? { ...m } : (({ type, b, c, v, color, text, t }) => ({ type, b, c, v, color, text, t }))(m));
-  const say = text => $("backupMsg").textContent = text;
-  if (!list.length) return say("There is nothing to save yet.");
-  const file = { app: "kjv-study-bible", version: 1, from: settings.cover.name || "", saved: new Date().toISOString(), marks: list };
+const appName = "King James " + (LITE ? "Light" : "Scholarly");
+const ownSettings = () => checkSettings(settings).known;
+const dayToday = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); };
+
+/* Everything that is stored, as it is now */
+const storedNow = () => structuredClone({ settings: ownSettings(), marks, pos, searches: recall("searches", []), others });
+
+/* What goes into the file: all of it, less what was switched off under "Choose what goes in" */
+function whatGoesIn() {
+  const now = storedNow(), picked = [...document.querySelectorAll("[data-pick]")].filter(x => x.checked).map(x => x.dataset.pick), all = picked.length === document.querySelectorAll("[data-pick]").length;
+  const some = picked.includes("settings") ? { settings: now.settings, pos: now.pos, searches: now.searches } : {};
+  return { ...some, marks: Object.values(now.marks).filter(m => picked.includes(groupFor(m))), ...(all && { others: now.others }) };
+}
+
+/* Only the settings: no notes, no name, no place */
+function onlySettings() {
+  const { settings: all, others: kept } = storedNow();
+  delete all.cover.name;
+  return { settings: all, others: { marks: [], settings: kept.settings, more: {} } };
+}
+
+const hasNotes = what => what.marks?.some(m => m.text || m.type === "inside") || what.others?.marks.length > 0;
+
+function makeBackup(what) {
+  const words = packBackup(what, { name: appName, version: VERSION, from: what.marks ? settings.cover.name : "", saved: new Date().toISOString() });
+  return { name: `King James ${what.marks ? "backup" : "settings"} ${dayToday()}`, words };
+}
+
+async function saveBackup(what) {
+  const say = words => $("backupMsg").textContent = words, { name, words } = makeBackup(what);
+  say("");
   try {
-    const ok = await saveFile(`My Bible notes ${file.saved.slice(0, 10)}.json`, new Blob([JSON.stringify(file)], { type: "application/json" }));
-    say(ok ? `Saved ${countMarks(list)}.` : "This view cannot save files.");
+    say(await saveFile(name + ".json", new Blob([words], { type: "application/json" })) ? `Saved: ${saysWhat(what) || "nothing yet"}.` : "This view cannot save files.");
   } catch (e) {
     say("The file was not saved.");
   }
 }
 
-async function readBackup(input) {
-  const file = input.files[0];
-  input.value = "";                    // so the same file can be picked again
-  incoming = null;
-  $("importAsk").hidden = true;
+/* A browser shares only kinds of files that it knows, so there the same words travel as a text file */
+const textFile = (name, words) => new File([words], name + ".txt", { type: "text/plain" });
+const canShareFile = () => !!(device ? device.fileShare : navigator.canShare?.({ files: [textFile("a", "a")] }));
+
+async function shareBackup(what) {
+  const { name, words } = makeBackup(what);
+  $("shareAsk").hidden = true;
   $("backupMsg").textContent = "";
-  if (!file) return;
   try {
-    if (file.size > 5e6) throw new Error("too big");
-    const data = JSON.parse(await file.text());
-    if (data?.app !== "kjv-study-bible" || !Array.isArray(data.marks)) throw new Error("not ours");
-    const list = data.marks.slice(0, 20000).map(m => checkMark(m, BASE)).filter(Boolean);
-    if (!list.length) throw new Error("empty");
-    const from = String(data.from ?? "").slice(0, 40);
-    incoming = { list, from };
-    $("importInfo").textContent = `This file${from ? " from " + from : ""} has ${countMarks(list)}. Add them to yours?`;
-    $("importAsk").hidden = false;
+    if (device) { await giveFile(name + ".json", new Blob([words], { type: "application/json" })); device.fileShare(name); }
+    else await navigator.share({ files: [textFile(name, words)], title: name });
   } catch (e) {
-    $("backupMsg").textContent = "That is not a notes file from this app.";
+    if (e.name !== "AbortError") $("backupMsg").textContent = "Sharing did not work here. Save the file, then send it yourself.";
   }
 }
 
-function addBackup() {
-  if (!incoming) return;
-  const { list, from } = incoming;
-  let added = 0;
-  for (const m of list) {
-//@begin inside
-    if (m.type === "inside") {           // only fill in what you left empty
-      const mine = inside(), next = { type: "inside", t: Date.now() };
-      for (const key in INSIDE_FIELDS) next[key] = mine[key] || m[key];
-      if (m.notes && !next.notes.includes(m.notes)) next.notes = `${next.notes}\n\n${m.notes}`.slice(0, INSIDE_FIELDS.notes);
-      if (Object.keys(INSIDE_FIELDS).every(key => next[key] === (mine[key] || ""))) continue;
-      marks["inside-cover"] = next;
-      pending["inside-cover"] = next; //@ cloud
-      added++;
-      dressInside();
-      continue;
-    }
-//@end
-    let id = m.type === "pin" ? newPinId(m.b, m.c) : m.type === "span" ? spanId(m) : `${m.type}-${m.b}-${m.c}-${m.v}`;
-    let next = m;
-    if (m.type === "pin") {
-      if (Object.values(marks).some(x => x.type === "pin" && x.b === m.b && x.c === m.c && x.v === m.v && x.text === m.text)) continue;
-    } else if (marks[id]) {
-      // You already have one here. Only notes can be combined
-      if (m.type !== "note" || marks[id].text.includes(m.text)) continue;
-      next = { ...marks[id], text: `${marks[id].text}\n\n(Added from ${from || "a file"})\n${m.text}`, t: Date.now() };
-    }
-    marks[id] = next;
-    pending[id] = next; //@ cloud
-    added++;
-  }
-  remember("marks", marks);
-  remember("pending", pending); //@ cloud
-  upload(); //@ cloud
-  incoming = null;
-  $("importAsk").hidden = true;
-  $("backupMsg").textContent = added ? `Added ${added}. Anything you already had was kept.` : "You already have everything in that file.";
-  render();
-  showStudy();
+/* Before sharing notes: say so */
+function askShare() {
+  const what = whatGoesIn();
+  if (!hasNotes(what)) return shareBackup(what);
+  $("shareWarn").textContent = `This file holds your own words: ${saysWhat(what)}. Whoever gets it can read them.`;
+  $("shareAsk").hidden = false;
+  $("shareAsk").scrollIntoView({ block: "nearest" });
+}
+
+/* The group in the settings, as things are now */
+function showBackup() {
+  const has = saysWhat(whatGoesIn()), before = recall("before", null);
+  $("backupHas").textContent = `One file with ${has || "nothing yet"}. Keep it outside this ${device || LITE ? "device" : "browser"} too. Anyone who has the file can read it.`;
+  $("backupShare").hidden = $("settingsShare").hidden = !canShareFile();
+  $("shareAsk").hidden = true;
+  $("undoRow").hidden = !before;
+  if (before) $("undoWhen").textContent = `${new Date(before.saved).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}: ${before.says || "nothing"}`;
+}
+
+function wireBackup() {
+  $("backupSave").onclick = () => saveBackup(whatGoesIn());
+  $("backupShare").onclick = askShare;
+  $("shareYes").onclick = () => shareBackup(whatGoesIn());
+  $("shareSettings").onclick = $("settingsShare").onclick = () => shareBackup(onlySettings());
+  $("shareNo").onclick = () => $("shareAsk").hidden = true;
+  $("settingsSave").onclick = () => saveBackup(onlySettings());
+  document.querySelectorAll("[data-pick]").forEach(box => box.onchange = showBackup);
+  wireRestore();
 }

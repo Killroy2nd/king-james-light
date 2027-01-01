@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(device, "KingJamesDevice");
         web.setWebViewClient(new Pages(this));
         web.setWebChromeClient(new Pages.Picker(this));
+        if (saved == null) keepGiven(getIntent());
         web.loadUrl(Pages.HOME + "index.html");
         if (Build.VERSION.SDK_INT >= 33)
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::goBack);
@@ -121,7 +122,20 @@ public class MainActivity extends Activity {
 
     @Override public void onBackPressed() { goBack(); }        // phones before Android 13
 
-    // [SECTION: FILES]   the phone's own file window has answered
+    // [SECTION: FILES]
+    /** The person tapped a backup file and chose this app. The page asks for it (Device.openedFile) and shows what is in it; nothing else happens by itself */
+    private boolean keepGiven(Intent i) {
+        boolean file = i != null && Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null && "content".equals(i.getData().getScheme()) && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0;
+        if (file) device.given = i.getData();
+        return file;
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (keepGiven(i)) web.evaluateJavascript("window.KingJamesFile && window.KingJamesFile()", null);
+    }
+
+    // the phone's own file window has answered
     @Override protected void onActivityResult(int job, int result, Intent data) {
         Uri place = result == RESULT_OK && data != null ? data.getData() : null;
         if (job == SAVE) device.savePlace(place);

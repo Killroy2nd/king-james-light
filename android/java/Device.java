@@ -8,12 +8,15 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.Settings;  //@ aloud
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -25,11 +28,14 @@ import java.util.regex.Pattern;
 import org.json.JSONObject;
 
 public class Device {
+    private static final String PLAY = "com.android.vending";        // the name of Google Play on a phone
+    private static final int LARGEST = 20000000;                     // bytes of a backup file, as in core/backup-file.js
     private final MainActivity app;
     private File file;                  // the finished file, until the person has chosen a place
     private String kind = "";
     private OutputStream writing;
     private int saveNumber;
+    volatile Uri given;                 // a backup file that was tapped outside the app, until the page has asked for it
     private final Voice voice;  //@ aloud
 
     Device(MainActivity app) {
@@ -77,6 +83,19 @@ public class Device {
         } catch (IOException e) { answer(number, "failed", ""); }
     }
 
+    /** The words of a backup file that was tapped outside the app. "" = none, "?" = it cannot be read or is far too large */
+    @JavascriptInterface public String openedFile() {
+        Uri place = given;
+        given = null;
+        if (place == null) return "";
+        try (InputStream in = app.getContentResolver().openInputStream(place)) {
+            ByteArrayOutputStream all = new ByteArrayOutputStream();
+            byte[] some = new byte[65536];
+            for (int n; (n = in.read(some)) > 0; ) { all.write(some, 0, n); if (all.size() > LARGEST) return "?"; }
+            return all.size() == 0 ? "?" : all.toString("UTF-8");
+        } catch (IOException | RuntimeException e) { return "?"; }
+    }
+
     /** The person picked a place (or none) */
     void savePlace(Uri place) {
         int number = saveNumber;
@@ -112,9 +131,19 @@ public class Device {
         app.runOnUiThread(() -> app.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Bible verse", text)));
     }
 
-    /** The page with the newest files, in the phone's browser. This app itself cannot go online */
+    /** Did Google Play put the app on this phone? Then new versions may only come from there (a rule of Google) */
+    @JavascriptInterface public boolean fromPlay() {
+        PackageManager apps = app.getPackageManager();
+        try {
+            String by = Build.VERSION.SDK_INT >= 30 ? apps.getInstallSourceInfo(app.getPackageName()).getInstallingPackageName() : apps.getInstallerPackageName(app.getPackageName());
+            return PLAY.equals(by);
+        } catch (PackageManager.NameNotFoundException e) { return false; }
+    }
+
+    /** The place with the newest version: Google Play, or the page with the files in the phone's browser. This app itself cannot go online */
     @JavascriptInterface public void openDownloads(int number) {
-        Intent page = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Killroy2nd/king-james-__ID__/releases/latest")).addCategory(Intent.CATEGORY_BROWSABLE);
+        Intent page = fromPlay() ? new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + app.getPackageName())).setPackage(PLAY)
+            : new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Killroy2nd/king-james-__ID__/releases/latest")).addCategory(Intent.CATEGORY_BROWSABLE);
         app.runOnUiThread(() -> {
             try { app.startActivity(page); answer(number, "done", ""); }
             catch (ActivityNotFoundException | SecurityException e) { answer(number, "failed", ""); }

@@ -19,6 +19,21 @@
   <p class="hint">Saved as you type.</p>
 </dialog>
 <!--@end -->
+<!-- ===================== WHAT IS IN A BACKUP (app/backup-open.js) ===================== -->
+<dialog id="restore">
+  <div class="top"><strong>What is in this backup</strong><button data-close>Cancel</button></div>
+  <p class="hint" id="restoreFrom"></p>
+  <div class="rows" id="restoreList"></div>
+  <div class="rows" id="restoreLooks"><label><span>Use its settings too<small>Look, text size, side tabs, voices, your place</small></span> <input type="checkbox" id="restoreSettings"></label></div>
+  <button id="restoreAdd" class="primary wide">Add to what I have</button>
+  <p class="hint" id="restoreAddHint">Nothing of yours gets lost. Two different notes on one verse are both kept.</p>
+  <button id="restoreAll" class="wide">Replace everything</button>
+  <div id="replaceAsk" class="ask" hidden>
+    <p id="replaceWarn"></p>
+    <div class="pair"><button id="replaceYes" class="primary">Yes, replace</button><button id="replaceNo">No</button></div>
+  </div>
+  <p class="hint" id="restoreProblem" role="status"></p>
+</dialog>
 <!-- ===================== SETTINGS =====================
      Five groups (app/settings-groups.js). One row = <label><span>Name<small>one short line</small></span> control</label>.
      Rows stand in frames (class rows), rare things under <details class="more">. Ctrl+F: [GROUP: -->
@@ -28,7 +43,9 @@
     <button data-open="reading"><svg class="i" aria-hidden="true"><use href="#i-read"/></svg><span><b>Reading</b><small>Text size, font, what a tap does</small></span></button>
     <button data-open="listening"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span><b>Listening</b><small>Voice and speed</small></span></button>  <!--@ aloud -->
     <button data-open="look"><svg class="i" aria-hidden="true"><use href="#i-look"/></svg><span><b>Look</b><small>Theme, first letters, sounds</small></span></button>
-    <button data-open="notes"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg><span><b>Notes and backup</b><small>Keep a copy, side tabs</small></span></button>
+    <button data-open="notes"><svg class="i" aria-hidden="true"><use href="#i-bookmark"/></svg><span><b>Side tabs</b><small>Your bookmarks at the edge of the page</small></span></button>  <!--@ !inside -->
+    <button data-open="notes"><svg class="i" aria-hidden="true"><use href="#i-bookmark"/></svg><span><b>Side tabs and inside cover</b><small>Bookmarks at the edge, your name</small></span></button>  <!--@ inside -->
+    <button data-open="backup"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span><b>Backup</b><small>Save, share or bring back notes and settings</small></span></button>
     <button data-open="about"><svg class="i" aria-hidden="true"><use href="#i-about"/></svg><span><b>About and update</b><small>Version, tour, sources</small></span></button>
     <button id="closeBible">Close the Bible</button>
   </div>
@@ -132,12 +149,13 @@
       </div></details>  <!--@ fine -->
   </section>
 
-  <!-- [GROUP: NOTES AND BACKUP] -->
+  <!-- [GROUP: SIDE TABS] -->
   <section data-group="notes">
+<!--@begin inside -->
     <div class="rows">
-      <div class="row"><span>Back up or share<small>Save your notes and marks to a file, or open one</small></span> <button id="backupOpen">Open</button></div>
-      <div class="row"><span>Inside cover<small>Your name, contact and reminders</small></span> <button id="insideSettings">Open</button></div>  <!--@ inside -->
+      <div class="row"><span>Inside cover<small>Your name, contact and reminders</small></span> <button id="insideSettings">Open</button></div>
     </div>
+<!--@end -->
     <h3>Bookmark tabs on the side</h3>
     <div class="rows" id="tabSettings">
       <label><span>Show side tabs</span> <input type="checkbox" id="tabsOn"></label>
@@ -152,13 +170,54 @@
       </div></details>
   </section>
 
+  <!-- [GROUP: BACKUP]   app/backup.js makes and shares the file, app/backup-open.js brings one back -->
+  <section data-group="backup">
+    <h3>Everything</h3>
+    <div class="rows">
+      <p class="hint" id="backupHas"></p>
+      <div class="pair">
+        <button id="backupSave" class="primary"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg> Save a backup</button>
+        <button id="backupShare"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg> Share it</button>
+      </div>
+      <div id="shareAsk" class="ask" hidden>
+        <p id="shareWarn"></p>
+        <div class="pair"><button id="shareYes" class="primary">Share with my notes</button><button id="shareSettings">Only my settings</button><button id="shareNo">Cancel</button></div>
+      </div>
+      <p class="hint" id="backupMsg" role="status"></p>
+      <details class="more"><summary>Choose what goes in</summary>
+        <label><span>Notes and pins</span> <input type="checkbox" data-pick="notes" checked></label>
+        <label><span>Highlights</span> <input type="checkbox" data-pick="hl" checked></label>
+        <label><span>Favorites and bookmarks</span> <input type="checkbox" data-pick="fav" checked></label><!--@ favorites -->
+        <label><span>Bookmarks</span> <input type="checkbox" data-pick="fav" checked></label><!--@ !favorites -->
+        <label><span>Inside cover<small>Your name, contact and reminders</small></span> <input type="checkbox" data-pick="inside" checked></label>  <!--@ inside -->
+        <label><span>Settings<small>Also your place, last searches and the name on the cover</small></span> <input type="checkbox" data-pick="settings" checked></label>
+      </details>
+    </div>
+    <h3>Only my settings</h3>
+    <div class="rows">
+      <p class="hint">Look, text size, side tabs and voices. No notes, no marks, no name.</p>
+      <div class="pair">
+        <button id="settingsSave"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg> Save</button>
+        <button id="settingsShare"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg> Share</button>
+      </div>
+    </div>
+    <h3>Bring back a backup</h3>
+    <div class="rows">
+      <p class="hint">For a new phone, or when something got lost. You see what is in the file before anything changes.</p>
+      <button id="backupPick" class="wide"><svg class="i" aria-hidden="true"><use href="#i-again"/></svg> Choose a backup file</button>
+      <p class="hint" id="restoreMsg" role="status"></p>
+      <div class="row" id="undoRow" hidden><span>Go back to before<small id="undoWhen"></small></span> <button id="undoRestore">Undo</button></div>
+    </div>
+    <input type="file" id="backupFile" accept=".json,.txt,application/json,text/plain" aria-label="Backup file" hidden>
+  </section>
+
   <!-- [GROUP: ABOUT AND UPDATE] -->
   <section data-group="about">
     <h3>Update</h3>
     <div class="rows" id="updateSettings">
       <div class="row"><span>This version<small id="versionNow"></small></span></div>
       <button id="newVersion">Look for a new version</button>
-      <p class="hint">The button opens the download page in your browser. The new version goes over this one, and your notes and highlights stay.</p>
+      <p class="hint" id="updateHint">The button opens the download page in your browser. The new version goes over this one, and your notes and highlights stay.</p>
       <ol class="hint" id="updateSteps"></ol>
       <p class="hint" id="versionMsg" role="status"></p>
     </div>
@@ -166,7 +225,8 @@
     <div class="rows">
       <div class="row"><span>Tour<small>A quick look at where everything is</small></span> <button id="replayTour">Show me around</button></div>
       <label><span>Show the tour every time I open</span> <input type="checkbox" id="tourAlways"></label>
-      <div class="row"><span>About and sources<small>Where the texts come from</small></span> <button id="aboutOpen">Open</button></div>
+      <div class="row"><span>About and sources<small>Where the texts come from</small></span> <button id="aboutOpen">Open</button></div>  <!--@ editions -->
+      <div class="row"><span>About<small>Privacy policy, license, and where the texts come from</small></span> <button id="aboutOpen">Open</button></div>  <!--@ !editions -->
     </div>
   </section>
   </div>

@@ -1,3 +1,11 @@
+# King James Light 1.4.1
+
+- **Backup** has its own place in the settings. One file keeps your notes, highlights, bookmarks, side tabs, your place and every setting. Save it, or share it by mail, message or any other app. Or share only your settings, without notes and without your name.
+- **On a new phone:** choose the file, or tap it, and you see what is in it before anything changes. Then add it to what you have (nothing gets lost, two notes on one verse are both kept) or replace everything. Undo brings the old state back.
+- Backups of Light open in Scholarly, and the other way round. Files from older versions open too.
+- **Privacy policy:** it is in the app now: Settings, About and update, About. The app collects nothing, as before.
+- **Looking for a new version:** if the app came from Google Play, the button opens Google Play. Otherwise it opens the download page, as before.
+
 # King James Light 1.4.0
 
 New: a calmer, finished look. Your notes, marks and choices stay as they are.

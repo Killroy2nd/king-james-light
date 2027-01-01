@@ -32,11 +32,7 @@ function wireUp() {
   document.querySelectorAll("[data-view]").forEach(btn => btn.onclick = () => showView(btn.dataset.view));
   document.querySelectorAll("[data-tab]").forEach(btn => btn.onclick = () => { tab = tab === btn.dataset.tab ? "" : btn.dataset.tab; showStudy(); });
   $("studySearch").oninput = showStudy;
-  $("exportMarks").onclick = exportMarks;
-  $("importPick").onclick = () => $("importFile").click();
-  $("importFile").onchange = e => readBackup(e.target);
-  $("importYes").onclick = addBackup;
-  $("importNo").onclick = () => { incoming = null; $("importAsk").hidden = true; };
+  wireBackup();
 
   $("smaller").onclick = () => { settings.size = Math.max(14, settings.size - 2); applySettings(); };
   $("bigger").onclick  = () => { settings.size = Math.min(40, settings.size + 2); applySettings(); };
@@ -78,6 +74,7 @@ function wireUp() {
     const row = el("label"), box = el("input");
     row.append(el("span", "", e.name));
     box.type = "checkbox";
+    box.dataset.edition = key;
     box.checked = settings.compare.includes(key);
     box.onchange = () => {
       settings.compare = box.checked ? [...settings.compare, key] : settings.compare.filter(k => k !== key);

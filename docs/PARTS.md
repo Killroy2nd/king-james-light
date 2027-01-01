@@ -78,6 +78,22 @@ Every mark is a small object: { type: "hl" | "note" | "pin" | "mark" | "span" (a
 - Gives: `COLORS`, `INSIDE_FIELDS`, `GROUPS`, `groupFor`, `hlId`, `noteId`, `newPinId`, `spanId`, `newGroup`, `countMarks`, `checkMark`
 - Uses: tap
 
+### WHICH SETTINGS ARE ALLOWED
+`core/settings-check.js`, 67 lines
+
+A backup file could hold anything. Here stands, for every setting, what may be in it. What does not fit is left out. A new setting needs a line here, or the tests stop: otherwise it would be missing from the backup.
+
+- Gives: `isObject`, `may`, `SETTINGS`, `fitting`, `checkSettings`, `joinSettings`
+- Uses: settings, backup, backup-open
+
+### THE BACKUP FILE
+`core/backup-file.js`, 91 lines
+
+Makes the file, reads one, and joins its marks with yours. Nothing here touches the page or the storage. The file is plain JSON that a person can read. Files of older versions (only marks) open too, and older versions can open the new ones. What this app does not know, because it comes from the other King James app, is kept in "others" and goes into the next backup.
+
+- Gives: `LARGEST_BACKUP`, `BACKUP_SIGN`, `noOthers`, `markId`, `saysWhat`, `packBackup`, `openBackup`, `joinMarks`, `joinOthers`
+- Uses: letter-marks, marks-check, settings-check, settings, marks, backup, backup-open
+
 ### SMALL SOUNDS WITHOUT SOUND FILES
 `core/sounds.js`, 64 lines
 
@@ -187,20 +203,20 @@ Inside the phone app the browser part cannot save files or share by itself. Ther
 - Uses: markup, share-verse, settings, settings-groups, tap, pen, bookmark, quick-tabs, full-screen, read-aloud, voice-settings, screens, cover, start
 
 ### WHERE YOU ARE, AND YOUR SETTINGS
-`app/settings.js`, 93 lines
+`app/settings.js`, 111 lines
 
 Kept in the browser's own memory on this device.
 
-- Gives: `pos`, `selected`, `draft`, `settings`, `view`, `tab`, `FONTS`, `remember`, `LITE`, `storeName`, `recall`, `tapShows`, `applySettings`
+- Gives: `pos`, `selected`, `draft`, `settings`, `DEFAULTS`, `view`, `tab`, `FONTS`, `STORED`, `remember`, `LITE`, `storeName`, `recall`, `tapShows`, `tidySettings`, `applySettings`
 - Uses: choice-sheet, bars, page-layout, bookmark, quick-tabs, fine-look, voice-settings, screens, cover
 
 ### THE SETTINGS IN GROUPS
-`app/settings-groups.js`, 37 lines
+`app/settings-groups.js`, 38 lines
 
-Settings opens with a short list: Reading, Listening, Look, Notes and backup, About and update. On a phone a tap opens one group and "Settings" leads back. On a wide screen list and group stand side by side. Which group is open stands in #display as data-at; page/style/7-settings.css does the rest.
+Settings opens with a short list: Reading, Listening, Look, Side tabs, Backup, About and update. On a phone a tap opens one group and "Settings" leads back. On a wide screen list and group stand side by side. Which group is open stands in #display as data-at; page/style/7-settings.css does the rest.
 
 - Gives: `settingsGroup`, `showGroup`, `openGroup`, `settingsBack`, `wireGroups`
-- Uses: read-aloud, screens, start
+- Uses: backup, read-aloud, screens, start
 
 ### SAVING HIGHLIGHTS, NOTES AND PINS
 `app/marks.js`, 21 lines
@@ -264,7 +280,7 @@ While you read down, the top and bottom bar slide away; scrolling up, a tap on t
 Upright: the chapter is one long page. Sideways: two pages side by side (a "spread").
 
 - Gives: `spread`, `anchor`, `wide`, `calm`, `isSpread`, `spreadWidth`, `lastSpread`, `spreadOf`, `showSpread`, `layout`, `reveal`, `noteAnchor`, `relayout`
-- Uses: settings, scrolling
+- Uses: settings, backup-open, scrolling
 
 ### TURNING THE PAGE
 `app/page-turn.js`, 127 lines
@@ -288,7 +304,7 @@ Plays the sounds of core/sounds.js, if sounds are switched on.
 Type words or a place. The searching itself is in core/search-*.js.
 
 - Gives: `marked`, `markOnPage`, `runSearch`, `jumpButton`
-- Uses: find-place, search-plan, search-find, bible, text-loading, chapter, page-turn, search-home, start
+- Uses: find-place, search-plan, search-find, bible, text-loading, chapter, page-turn, search-home, backup-open, start
 
 ### SEARCH, BEFORE YOU SEARCH
 `app/search-home.js`, 65 lines
@@ -304,15 +320,23 @@ What the search screen shows while the box is empty or being filled: places that
 Your notes, highlights and bookmarks (and favorites). The four numbers on top open one list each; with none chosen you see the latest of everything. The search box looks in what is open.
 
 - Gives: `KINDS`, `LATEST`, `studyRows`, `studyRow`, `nothingYet`, `HOW`, `showStudy`
-- Uses: markup, letter-marks, marks-check, page-helpers, settings, marks, chapter, page-turn, search-screen, pen-note, quick-tabs, read-aloud, screens
+- Uses: markup, letter-marks, marks-check, page-helpers, settings, marks, chapter, page-turn, search-screen, backup-open, pen-note, quick-tabs, read-aloud, screens
 
-### BACK UP AND SHARE YOUR NOTES
-`app/backup.js`, 83 lines
+### SAVE OR SHARE A BACKUP
+`app/backup.js`, 89 lines
 
-The file is plain JSON. Opening one only ever adds to what you have: your own notes and colors are never replaced or removed.
+Settings, Backup: one file with everything you made and chose, or only your settings. How the file looks stands in core/backup-file.js. Bringing one back: app/backup-open.js.
 
-- Gives: `incoming`, `exportMarks`, `readBackup`, `addBackup`
-- Uses: marks-check, bible, settings, marks, chapter, study, save-file
+- Gives: `others`, `appName`, `ownSettings`, `dayToday`, `storedNow`, `whatGoesIn`, `onlySettings`, `hasNotes`, `makeBackup`, `saveBackup`, `textFile`, `canShareFile`, `shareBackup`, `askShare`, `showBackup`, `wireBackup`
+- Uses: markup, marks-check, settings-check, backup-file, voice-list, device, settings, marks, backup-open, save-file, version-row
+
+### BRING BACK A BACKUP
+`app/backup-open.js`, 154 lines
+
+First it shows what is in the file. Then: add it to what is here (nothing gets lost), or replace everything. Before any change the old state is kept as a whole, so that "Undo" can bring it back. Words from a file are only ever shown as text, never as part of the page.
+
+- Gives: `found`, `sayRestore`, `readBackup`, `openBackupWords`, `openGivenFile`, `showFound`, `stateAfterAdding`, `stateAfterReplacing`, `putState`, `useState`, `restore`, `undoRestore`, `wireRestore`
+- Uses: marks-check, settings-check, backup-file, voice-list, bible, text-loading, device, settings, settings-groups, marks, chapter, tap, bars, search-home, backup, scrolling, read-aloud, screens, cover, cover-open
 
 ### SCROLLING THROUGH THE BIBLE
 `app/scrolling.js`, 50 lines
@@ -328,7 +352,7 @@ Chapters follow one another down the page; more are fetched at both ends.
 One mark per verse: { type:"span", kind:"hl"|"ul", b, c, v, s, e, q, color, text, g, t } s and e count letters in the verse, q is what they cover and g ties together everything drawn for one note.
 
 - Gives: `spanIndex`, `indexSpans`, `decorate`, `wordsIn`, `redecorate`
-- Uses: letter-marks, pdf-lines, marks, start
+- Uses: letter-marks, pdf-lines, marks, backup-open, start
 
 ### THE HIGHLIGHTER AND THE UNDERLINE PEN
 `app/pen.js`, 117 lines
@@ -499,15 +523,15 @@ The buttons for PDFs. The file itself is made in core/pdf-*.js.
 - Uses: marks-check, pdf-bible, bible, text-loading, device, settings, marks, chapter, send, save-file
 
 ### VERSION AND UPDATE
-`app/version-row.js`, 32 lines
+`app/version-row.js`, 35 lines
 
-Settings, "Update": which version this is, and the way to a newer one. The app itself never goes online for this. The button opens the page with the files in the browser of the phone or computer, and the person takes the new file there.
+Settings, "Update": which version this is, and the way to a newer one. The app itself never goes online for this. The button opens the page with the files in the browser of the phone or computer, and the person takes the new file there. An app that came from Google Play opens its page in Google Play instead: Google allows no other way.
 
 - Gives: `VERSION`, `UPDATE_STEPS`, `openReleases`, `wireVersionRow`
-- Uses: device, settings
+- Uses: settings-check, device, settings, backup-open
 
 ### CONNECTING THE BUTTONS
-`app/buttons.js`, 118 lines
+`app/buttons.js`, 115 lines
 
 Every button, switch and key of the screens.
 
@@ -515,9 +539,9 @@ Every button, switch and key of the screens.
 - Uses: bible, settings, settings-groups, chapter, tap, verse-sheet, choice-sheet, bars, page-turn, search-screen, search-home, study, backup, scrolling, pen, reader-buttons, quick-tabs-touch, tour, full-screen, fine-look, hold-copy, send, read-aloud, voice-settings, screens, cover, pdf-screen, version-row, start
 
 ### START THE APP
-`app/start.js`, 39 lines
+`app/start.js`, 35 lines
 
 Unpacks the text, reads your settings and draws the first page.
 
 - Gives: `start`
-- Uses: bible, text-loading, device, settings, chapter, scrolling, tour, screens, cover, cover-open, buttons
+- Uses: bible, text-loading, device, settings, chapter, backup-open, scrolling, tour, screens, cover, cover-open, buttons

@@ -6,12 +6,7 @@ async function start(kept) {
 
   if (device?.isDark?.()) settings.theme = "night";      // the first time only: your own choice comes next
   Object.assign(settings, recall("settings", {}));
-  settings.cover = { material: "leather", color: "#4a1f17", letters: "#e3bd62", name: "", ...settings.cover };
-  if (!EDITIONS[settings.edition]) settings.edition = "cambridge"; //@ editions
-  settings.edition = "cambridge"; //@ !editions
-  if (![...$("theme").options].some(o => o.value === settings.theme)) settings.theme = "paper";
-  settings.related ??= !LITE;
-  settings.holdCopy ??= !LITE;
+  tidySettings();
   pos = kept.pos || recall("pos", pos);
   await loadText(pos?.b >= 0 && pos.b < 66 ? pos.b : 0);
   useEdition();
@@ -27,6 +22,7 @@ async function start(kept) {
   if (settings.showCover && !kept.view) showCover(); else maybeTour();
   connectCloud();  //@ cloud
   afterText();
+  openGivenFile();
 }
 
 //@begin cloud

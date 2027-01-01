@@ -49,19 +49,27 @@ function joinStyle(edition, address) {
 const LICENSE = ["LICENSE.md", "NOTICE.md"].filter(f => fs.existsSync(path.join(ROOT, f)));
 
 /** The license for the About box: one plain line, the notice, and the full text folded away */
+/* A simple text file as parts of a page: # headings, **bold**, paragraphs */
+const asPage = file => read(file).trim().split(/\n\s*\n/).map(p => {
+  const safe = p.replace(/^#+\s*/, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  return p.startsWith("#") ? `<h4>${safe}</h4>` : `<p>${safe}</p>`;
+});
 function licenseText() {
   if (LICENSE.length < 2) return "";
-  const safe = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-  const parts = file => read(file).trim().split(/\n\s*\n/).map(p => p.startsWith("#") ? `<h4>${safe(p.replace(/^#+\s*/, ""))}</h4>` : `<p>${safe(p)}</p>`);
-  const [notice, ...more] = parts("NOTICE.md");
-  return `<h3>License</h3>\n<p><b>Free to use and share. Not for sale.</b></p>\n${notice}\n<details class="more" id="license"><summary>Read the license</summary>\n${[...more, ...parts("LICENSE.md")].join("\n")}\n</details>`;
+  const [notice, ...more] = asPage("NOTICE.md");
+  return `<h3>License</h3>\n<p><b>Free to use and share. Not for sale.</b></p>\n${notice}\n<details class="more" id="license"><summary>Read the license</summary>\n${[...more, ...asPage("LICENSE.md")].join("\n")}\n</details>`;
+}
+/* The privacy policy stands in PRIVACY.md, and word for word in the app. An app without this file says nothing about it */
+function privacyText() {
+  if (!fs.existsSync(path.join(ROOT, "PRIVACY.md"))) return "";
+  return `<h3>Privacy policy</h3>\n<details class="more" id="privacy"><summary>Read the privacy policy</summary>\n${asPage("PRIVACY.md").slice(1).join("\n")}\n</details>`;
 }
 
 /** The page itself, with its places filled in */
 function fillPage(edition, fill) {
   const all = { __LITE__: edition.lite ? ' class="lite"' : "", __TITLE__: edition.title, __DESCRIPTION__: edition.description,
     __ICON__: "data:image/svg+xml;base64," + Buffer.from(read("icon.svg")).toString("base64"),
-    __BODY__: listIn("page/body").map(f => pick(read("page/body/" + f), edition.features)).join("\n"), __LICENSE__: licenseText(), ...fill };
+    __BODY__: listIn("page/body").map(f => pick(read("page/body/" + f), edition.features)).join("\n"), __PRIVACY__: privacyText(), __LICENSE__: licenseText(), ...fill };
   let page = read("page/page.html");
   for (const [word, value] of Object.entries(all)) page = page.replace(word, () => value);
   return page.replaceAll("__VERSION__", edition.version).replaceAll("__TITLE__", edition.title);
@@ -112,7 +120,7 @@ function buildFolder(edition, bible) {
 /** Stops the build when the app, its README or its release notes promise something it cannot do */
 function checkPromises(edition) {
   const texts = { "the program": quoted(joinProgram(edition).replace(/^const (RELATED|OLD_SAME|AS_PRINTED) = [\s\S]*?\];?\n/gm, "")), "the page": shown(fillPage(edition, { __STYLE__: "", __PROGRAM__: "", __DATA__: "" })) };
-  for (const f of ["README.md", "LICENSES.md", "RELEASE_NOTES.md", "android/description.txt"]) if (fs.existsSync(path.join(ROOT, f))) texts[f] = read(f).split("\n");
+  for (const f of ["README.md", "LICENSES.md", "RELEASE_NOTES.md", "PRIVACY.md", "android/description.txt", "store/texts.md"]) if (fs.existsSync(path.join(ROOT, f))) texts[f] = read(f).split("\n");
   const found = brokenPromises(edition.features, texts);
   if (found.length) throw new Error("This app promises things it does not have:\n  " + found.join("\n  "));
 }

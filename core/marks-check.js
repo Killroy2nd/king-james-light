@@ -35,7 +35,7 @@ export function checkMark(m, text) {
   if (!m || !Object.hasOwn(GROUPS, m.type)) return null;
 //@begin inside
   if (m.type === "inside") {
-    const card = { type: "inside", t: Date.now() };
+    const card = { type: "inside", t: Number.isFinite(m.t) ? m.t : Date.now() };
     for (const key in INSIDE_FIELDS) card[key] = String(m[key] ?? "").slice(0, INSIDE_FIELDS[key]);
     return card;
   }
@@ -49,9 +49,9 @@ export function checkMark(m, text) {
     if (!["hl", "ul"].includes(kind) || !q || !Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to <= from || to > 2000) return null;
     if (!/^[a-z0-9]{1,30}$/.test(g) || (kind === "hl" && !COLORS.includes(m.color))) return null;
     return { type, kind, b, c, v, s: from, e: to, q, g, color: kind === "hl" ? m.color : "",
-      text: kind === "ul" ? String(m.text ?? "").slice(0, 10000) : "", t: Number.isFinite(m.t) ? m.t : Date.now() };
+      text: kind === "ul" ? String(m.text ?? "").slice(0, 100000) : "", t: Number.isFinite(m.t) ? m.t : Date.now() };
   }
-  const words = type === "note" || type === "pin" ? String(m.text ?? "").slice(0, 10000) : "";
+  const words = type === "note" || type === "pin" ? String(m.text ?? "").slice(0, 100000) : "";
   if ((type === "note" || type === "pin") && !words.trim()) return null;
   const color = type === "hl" ? m.color : "";
   if (type === "hl" && !COLORS.includes(color)) return null;

@@ -16,6 +16,7 @@ const settings = { size: 20, font: "classic", theme: "paper", animate: true, sou
   red: false, //@ red
   edition: "cambridge",
   custom: { bg: "#1f2a36", page: "#fdf6e3", ink: "#1f1a14", accent: "#1d5c8a" } };
+const DEFAULTS = structuredClone(settings);      // as the app comes
 let view = "read";               // read, search, compare, study or print
 let tab = "";                    // which list is open on My Study; "" shows the latest of each
 const FONTS = {
@@ -26,8 +27,14 @@ const FONTS = {
   baskerville: '"Libre Baskerville",Baskerville,Georgia,serif'
 };
 
-/* The browser's local memory. It can be blocked, so wrap it in try/catch. */
-function remember(key, value) { try { localStorage.setItem(storeName(key), JSON.stringify(value)); } catch (e) {} }
+/* [EDIT HERE: WHAT THE APP STORES]  Every key, and whether it goes into the backup file. A key that is not in this list stops the tests */
+const STORED = { settings: true, marks: true, pos: true, searches: true,
+  others: true,                  // from a backup of the other King James app: kept for it, see core/backup-file.js
+  pending: false,                // what still waits for the cloud  //@ cloud
+  before: false };               // the copy from before a backup was brought back
+
+/* The browser's local memory. It can be blocked or full: then the answer is false */
+function remember(key, value) { try { localStorage.setItem(storeName(key), JSON.stringify(value)); return true; } catch (e) { return false; } }
 const LITE = document.documentElement.classList.contains("lite");   // the stripped-down build
 const storeName = key => (LITE && key === "settings" ? "kjvl-" : "kjv-") + key;
 function recall(key, fallback) {
@@ -38,6 +45,17 @@ function recall(key, fallback) {
 function tapShows(name) {
   if (name === "listen" && !settings.aloud) return false;  //@ aloud
   return settings.tap[name] ?? (name === "listen" || name === "mark");
+}
+
+/* Settings may come from an older version or a backup: fill in what is missing, leave out what this app cannot show */
+function tidySettings() {
+  settings.cover = { ...DEFAULTS.cover, ...settings.cover };
+  if (!Object.hasOwn(EDITIONS, settings.edition)) settings.edition = "cambridge"; //@ editions
+  settings.compare = settings.compare.filter(key => Object.hasOwn(EDITIONS, key)); //@ compare
+  settings.edition = "cambridge"; //@ !editions
+  if (![...$("theme").options].some(o => o.value === settings.theme)) settings.theme = "paper";
+  settings.related ??= !LITE;
+  settings.holdCopy ??= !LITE;
 }
 
 function applySettings() {

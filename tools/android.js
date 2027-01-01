@@ -3,7 +3,7 @@
 // makes  packages/<name>-<version>.apk, signed. Needs only a Java compiler and Google's build tools,
 // no Gradle and no internet. Where they are: ANDROID_SDK and JAVA_HOME, or a file tools/where.json that stays on your PC.
 // The signing key lies OUTSIDE this folder (see KEYS) and is never printed.
-//   [SECTION: ICON]  [SECTION: SIGNING KEY]  [SECTION: BUILD]
+//   [SECTION: ICON]  [SECTION: SIGNING KEY]  [SECTION: PREPARE]  [SECTION: BUILD]
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), crypto = require("crypto"), { execFileSync } = require("child_process");
 const { readEditionFile } = require("./build.js"), { pick } = require("./features.js");
@@ -37,24 +37,24 @@ function icon() {
 }
 
 // [SECTION: SIGNING KEY]   made once. Without the same key nobody can update the app on their phone
-function key() {
-  const store = path.join(KEYS, edition.id + ".p12"), word = path.join(KEYS, edition.id + ".password");
+function key(id = edition.id, owner = APP.name) {
+  const store = path.join(KEYS, id + ".p12"), word = path.join(KEYS, id + ".password");
   fs.mkdirSync(KEYS, { recursive: true, mode: 0o700 });
   fs.chmodSync(KEYS, 0o700);
   if (fs.existsSync(store) !== fs.existsSync(word)) throw new Error("In " + KEYS + " one of the two files is missing. Put it back from your backup.");
   if (!fs.existsSync(store)) {
     fs.writeFileSync(word, crypto.randomBytes(24).toString("base64url") + "\n", { mode: 0o600, flag: "wx" });
-    run(path.join(JAVA, "bin/keytool"), ["-genkeypair", "-storetype", "PKCS12", "-keystore", store, "-storepass:file", word, "-alias", "app", "-keyalg", "RSA", "-keysize", "4096", "-validity", "18250", "-dname", `CN=${APP.name}`]);
+    run(path.join(JAVA, "bin/keytool"), ["-genkeypair", "-storetype", "PKCS12", "-keystore", store, "-storepass:file", word, "-alias", "app", "-keyalg", "RSA", "-keysize", "4096", "-validity", "18250", "-dname", `CN=${owner}`]);
     fs.chmodSync(store, 0o600);
-    fs.writeFileSync(path.join(KEYS, "READ ME.txt"), "KEYS FOR THE KING JAMES PHONE APPS\n\nEvery update must be signed with the same key. If this folder is lost, nobody can update the app;\nthey would have to remove it and lose their notes. So keep a copy of the whole folder in a safe place,\nsuch as a USB stick in a drawer. Never put it on GitHub and never send it to anyone.\n", { mode: 0o600 });
+    if (!fs.existsSync(path.join(KEYS, "READ ME.txt"))) fs.writeFileSync(path.join(KEYS, "READ ME.txt"), "KEYS FOR THE KING JAMES PHONE APPS\n\nEvery update must be signed with the same key. If this folder is lost, nobody can update the app;\nthey would have to remove it and lose their notes. So keep a copy of the whole folder in a safe place,\nsuch as a USB stick in a drawer. Never put it on GitHub and never send it to anyone.\n", { mode: 0o600 });
     console.log("A new signing key was made in " + KEYS + ". Please keep a backup of that folder.");
   }
   return { store, word };
 }
 
-// [SECTION: BUILD]
-function build() {
-  const app = path.join(ROOT, "built/app"), out = path.join(ROOT, "packages"), result = path.join(out, `king-james-${edition.id}-${edition.version}.apk`);
+// [SECTION: PREPARE]   all parts of the app in built/android: manifest, res, assets, classes.dex. Used by the package and by tools/play.js
+function prepare() {
+  const app = path.join(ROOT, "built/app"), out = path.join(ROOT, "packages");
   if (!fs.existsSync(path.join(app, "index.html"))) throw new Error("Run  node tools/build.js  first.");
   fs.rmSync(WORK, { recursive: true, force: true });
   fs.mkdirSync(at("classes"), { recursive: true });
@@ -66,9 +66,15 @@ function build() {
   write(at("AndroidManifest.xml"), fill(fs.readFileSync(path.join(ROOT, "android/AndroidManifest.xml"), "utf8")));
   for (const f of fs.readdirSync(path.join(ROOT, "android/java"))) if (f !== "Voice.java" || edition.features.includes("aloud")) write(at("java", f), fill(fs.readFileSync(path.join(ROOT, "android/java", f), "utf8")));
   run(path.join(TOOLS, "aapt2"), ["compile", "--dir", at("res"), "-o", at("res.zip")]);
-  run(path.join(TOOLS, "aapt2"), ["link", "-o", at("plain.apk"), "-I", PLATFORM, "--manifest", at("AndroidManifest.xml"), "-A", at("assets"), at("res.zip")]);
   run(path.join(JAVA, "bin/javac"), ["-Xlint:all,-deprecation,-options", "-Werror", "-source", "11", "-target", "11", "-classpath", PLATFORM, "-d", at("classes"), ...filesIn(at("java"))]);
   run(path.join(TOOLS, "d8"), ["--release", "--min-api", "26", "--lib", PLATFORM, "--output", WORK, ...filesIn(at("classes"))]);
+}
+
+// [SECTION: BUILD]
+function build() {
+  const result = path.join(ROOT, "packages", `king-james-${edition.id}-${edition.version}.apk`);
+  prepare();
+  run(path.join(TOOLS, "aapt2"), ["link", "-o", at("plain.apk"), "-I", PLATFORM, "--manifest", at("AndroidManifest.xml"), "-A", at("assets"), at("res.zip")]);
   run("zip", ["-q", "-X", "plain.apk", "classes.dex"], WORK);
   run(path.join(TOOLS, "zipalign"), ["-f", "4", at("plain.apk"), at("even.apk")]);
   const { store, word } = key();
@@ -79,5 +85,5 @@ function build() {
   fs.rmSync(WORK, { recursive: true, force: true });
   console.log(`${result}\n  ${(fs.statSync(result).size / 1048576).toFixed(1)} MB, signed, no permissions, SHA-256 ${crypto.createHash("sha256").update(fs.readFileSync(result)).digest("hex")}`);
 }
-module.exports = { icon, WORK };
+module.exports = { icon, WORK, APP, KEYS, TOOLS, PLATFORM, JAVA, edition, where, run, at, filesIn, key, prepare };
 if (require.main === module) build();

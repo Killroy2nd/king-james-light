@@ -11,6 +11,8 @@
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
       android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+      <!-- a tap on a backup file offers this app. It gets the right to read that one file from the app where it was tapped -->
+      <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><data android:scheme="content" android:mimeType="application/json" /></intent-filter>
     </activity>
     <provider android:name=".Shared" android:authorities="__PACKAGE__.shared" android:exported="false" android:grantUriPermissions="true" />
   </application>

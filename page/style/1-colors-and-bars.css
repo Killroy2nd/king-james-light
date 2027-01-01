@@ -78,4 +78,4 @@ mark.found{background:#ffd84d;color:#241a0e;border-radius:3px;padding:0 1px}
 .studyRow{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .studyRow .item{flex:1;min-width:0;border:0}
 .tabToggle{flex:none;display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 10px;font-size:var(--t1)}
-#backup{margin-top:24px}
+#studyBackup{margin-top:24px}

@@ -1,5 +1,5 @@
 // [PART: THE SETTINGS IN GROUPS]
-// Settings opens with a short list: Reading, Listening, Look, Notes and backup, About and update.
+// Settings opens with a short list: Reading, Listening, Look, Side tabs, Backup, About and update.
 // On a phone a tap opens one group and "Settings" leads back. On a wide screen list and group stand side by side.
 // Which group is open stands in #display as data-at; page/style/7-settings.css does the rest.
 
@@ -9,6 +9,7 @@ const settingsGroup = () => $("display").dataset.at;
 function showGroup(name, spot) {
   const box = $("display"), part = spot && $(spot);
   box.dataset.at = name;
+  if (name === "backup") showBackup();
   $("settingsBack").hidden = !name;
   $("settingsTitle").textContent = name ? document.querySelector(`[data-open="${name}"] b`).textContent : "Settings";
   document.querySelectorAll("[data-open]").forEach(b => b.setAttribute("aria-current", String(b.dataset.open === (name || "reading"))));
@@ -33,5 +34,5 @@ function settingsBack() {
 function wireGroups() {
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => showGroup(b.dataset.open));
   $("settingsBack").onclick = settingsBack;
-  $("backupOpen").onclick = () => { $("display").close(); showView("study"); $("backup").open = true; $("backup").scrollIntoView({ block: "start" }); };
+  $("studyBackup").onclick = () => openGroup("backup");
 }
